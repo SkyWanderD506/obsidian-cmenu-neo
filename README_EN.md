@@ -18,14 +18,33 @@ Keep your bottom toolbar ultra-clean while packing dozens of frequent actions:
 - **Dual-state interaction**: Hover to pop out the subbar; click once to **pin it open** for rapid multi-click editing, click again to dismiss.
 - **Full visual management**: Pull existing main-bar commands into groups, reorder sub-items, eject back to the main bar, or add commands directly from Obsidian's command palette inside Settings.
 
+![Toolbar and Hover/Pin Command Group Subbar](./assets/01-toolbar-hover-group.png)
+
+| Command Group Management Modal | Add Any Obsidian Command to a Group |
+| :---: | :---: |
+| ![Edit Command Group](./assets/05-settings-group-modal.jpg) | ![Command Picker](./assets/06-group-command-picker.jpg) |
+
 ### 2. Modern Obsidian Fixes & UX Overhaul
 - **Multi-pane / Split-view centering**: Fixes broken positioning in split panes — the toolbar now follows and centers accurately inside the active editor leaf.
 - **Real-time Status Bar height popover**: Rebuilt the broken legacy status bar menu as an independent DOM popover (`#cMenuStatusPopover`) with **zero-latency slider dragging**, accent-color sync, and quick action buttons.
-- **Native Drag-and-Drop reordering**: Replaced the outdated SortableJS implementation with native drag-and-drop plus `↑`/`↓` buttons, along with full Chinese UI localization.
+
+![Real-time Status Bar Height Popover](./assets/02-statusbar-height-popover.png)
+
+- **Native Drag-and-Drop reordering**: Replaced the outdated SortableJS implementation with native drag-and-drop plus `↑`/`↓` buttons, along with full Chinese UI localization and custom highlight color presets.
+
+| Basic Settings & Custom Highlight Palette | Native Drag-and-Drop Reordering |
+| :---: | :---: |
+| ![Basic Settings](./assets/04-settings-basic.jpg) | ![Drag Reorder](./assets/07-settings-drag-reorder.jpg) |
 
 ### 3. Built-in Enhancements (Ready Out of the Box)
 - **Folder-driven Template Branch menus**: Bind any vault folder to a toolbar button; `.md` files become live menu items and subfolders become nested submenus (supports `{{selection}}`, `{{cursor}}`, `{{date}}`, `{{time}}`, `{{title}}`).
+
+![Add Template Branch Modal](./assets/08-add-template-branch.jpg)
+
 - **Built-in "Branch & Compare" Group (zero external CSS required)**: 5 custom callout styles (`[!mind]`, `[!branch]`, `[!fork]`, `[!brace]`, `[!compare]`) with multi-level horizontal cascading expansion and custom SVG icons.
+
+![Built-in Branch and Compare Callout Styles](./assets/03-branch-styles-overview.png)
+
 - **Wavy underline & custom highlight color**: Built-in wavy underline command (`wavy-glyph`) plus a live highlight color picker and soft presets in Settings.
 
 ---
