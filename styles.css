@@ -1,0 +1,988 @@
+/*----------------------------------------------------------------
+CMENU TOOLBAR
+----------------------------------------------------------------*/
+
+#cMenuModalBar {
+  width: auto;
+  height: auto;
+  padding: 3px;
+  display: grid;
+  user-select: none;
+  border-radius: 6px;
+  position: absolute;
+  transition: 200ms ease;
+  min-width: fit-content;
+  justify-content: space-around;
+  z-index: var(--layer-status-bar);
+  box-shadow: 0px 3px 32px rgb(31 38 135 / 15%);
+  border: 1px solid var(--background-modifier-border);
+}
+
+#cMenuModalBar .cMenuCommandItem {
+  margin: 2px;
+  border: none;
+  display: flex;
+  cursor: pointer;
+  padding: 5px 6px;
+  box-shadow: none;
+  margin-left: 3px;
+  margin-right: 3px;
+  position: relative;
+  border-radius: 3px;
+  font-size: initial !important;
+  background-color: var(--background-primary-alt);
+}
+
+#cMenuModalBar button.cMenuCommandItem:hover {
+  background-color: var(--background-secondary);
+}
+
+#cMenuModalBar button.cMenuCommandItem svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/*----------------------------------------------------------------
+CMENU SETTINGS BUTTONS
+----------------------------------------------------------------*/
+
+.modal.mod-settings
+  button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonAdd,
+button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonAdd {
+  background-color: var(--interactive-accent);
+}
+
+.modal.mod-settings
+  button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonDelete,
+button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonDelete {
+  background-color: #989cab;
+}
+
+.modal.mod-settings
+  button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonRefresh,
+button:not(.mod-cta):not(.mod-warning).cMenuSettingsButton.cMenuSettingsButtonRefresh {
+  background-color: var(--text-accent);
+}
+
+button.cMenuSettingsButton {
+  padding: 4px 14px;
+  border-radius: 6px;
+}
+
+.cMenuSettingsButton svg {
+  width: 1.3em;
+  height: 1.3em;
+  display: flex;
+}
+
+/*----------------------------------------------------------------
+CMENU SETTING ITEMS
+----------------------------------------------------------------*/
+.setting-item.cMenuCommandItem:first-child {
+  padding-top: 18px;
+}
+
+.cMenuCommandItem {
+  cursor: grab;
+  padding: 18px 0 18px 0;
+}
+
+.sortable-fallback {
+  cursor: grabbing;
+  box-shadow: 0px 3px 32px rgb(31 38 135 / 15%);
+}
+
+.sortable-grab {
+  cursor: grabbing !important;
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+
+.sortable-chosen {
+  cursor: grabbing;
+  padding: 18px 0 18px 18px;
+  background-color: var(--background-primary);
+}
+
+.sortable-drag {
+  cursor: grabbing;
+  box-shadow: 0px 3px 32px rgb(31 38 135 / 15%);
+}
+
+.cMenuSettingsTabsContainer {
+  border-top: 1px solid var(--background-modifier-border);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/*----------------------------------------------------------------
+CMENU CLASS CHANGES
+----------------------------------------------------------------*/
+
+.cMenuGlassAesthetic {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cMenuDefaultAesthetic {
+  background-color: var(--background-primary);
+}
+
+/*----------------------------------------------------------------
+CMENU ICONS
+----------------------------------------------------------------*/
+
+.cMenuIconPick {
+  line-height: normal;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.cMenuIconPick svg {
+  width: 17px;
+  height: 17px;
+}
+
+/*----------------------------------------------------------------
+CMENU STATUS BAR MENU
+----------------------------------------------------------------*/
+
+.cMenu-statusbar-menu {
+  width: 200px;
+}
+
+.cMenu-statusbar-menu .menu-item-icon {
+  display: none;
+}
+
+.cMenu-statusbar-menu .menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+}
+
+.cMenu-statusbar-menu .menu-item.settings-item {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1;
+  border-radius: 5px;
+  height: auto;
+  padding: 8px 5px 0px 5px;
+  margin: 0 auto;
+  width: fit-content;
+  color: var(--text-faint);
+}
+
+.cMenu-statusbar-menu .menu-item.settings-item .menu-item-title {
+  text-align: center;
+}
+
+.cMenu-statusbar-menu .menu-item:hover,
+.cMenu-statusbar-menu .menu-item .selected:hover,
+.cMenu-statusbar-menu .menu-item.selected:not(.is-disabled):not(.is-label) {
+  background-color: transparent;
+}
+
+.cMenu-statusbar-menu .menu-item-title {
+  margin-right: 10px;
+}
+
+.cMenu-statusbar-menu .slider {
+  width: 100%;
+}
+
+.cMenu-statusbar-menu .menu-item.buttonitem {
+  padding-top: 10px;
+  padding-bottom: 4px;
+  height: fit-content;
+}
+
+.cMenu-statusbar-menu .menu-item.buttonitem button.cMenuSettingsButton {
+  margin: 0;
+}
+
+/*----------------------------------------------------------------
+CMENU STATUS BAR BUTTONS
+----------------------------------------------------------------*/
+
+.cMenu-statusbar-button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.cMenu-statusbar-button svg {
+  display: flex;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/*----------------------------------------------------------------
+CMENU SUPPORT
+----------------------------------------------------------------*/
+
+.cDonationSection {
+  width: 60%;
+  height: 50vh;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--text-normal);
+}
+
+
+/* CMENU_LOCAL_GROUPS_CSS_V3 */
+#cMenuModalBar .cMenuGroupWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#cMenuModalBar .cMenuGroupBtn::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 6px 6px 0;
+  border-color: transparent var(--text-muted) transparent transparent;
+  opacity: 0.72;
+  transition: border-color 120ms ease, opacity 120ms ease;
+}
+
+#cMenuModalBar .cMenuGroupWrap:hover .cMenuGroupBtn::after,
+#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn::after {
+  border-color: transparent var(--interactive-accent) transparent transparent;
+  opacity: 1;
+}
+
+#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn {
+  background-color: var(--background-secondary);
+}
+
+#cMenuModalBar .cMenuHoverSubbar {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0px 4px 18px rgba(0, 0, 0, 0.18);
+  z-index: calc(var(--layer-status-bar) + 5);
+  white-space: nowrap;
+}
+
+#cMenuModalBar.cMenuGlassAesthetic .cMenuHoverSubbar {
+  background-color: hsla(0, 0%, 100%, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+#cMenuModalBar .cMenuHoverSubbar.is-open {
+  display: flex;
+}
+
+/* Invisible hover bridge so moving mouse from main icon to subbar never flickers */
+#cMenuModalBar .cMenuHoverSubbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+
+.cMenuColorSwatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+}
+
+.cMenuColorSwatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+  padding: 0;
+  min-width: 20px;
+}
+
+.cMenuColorSwatch:hover {
+  transform: scale(1.15);
+}
+
+.cMenuGroupSubItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  gap: 8px;
+}
+
+.cMenuGroupSubItemTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.cMenuGroupSubItemActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Settings list native drag-and-drop & row preview */
+.cMenuSettingsTabsContainer .setting-item.cMenuCommandItem {
+  display: flex;
+  align-items: center;
+  padding: 10px 8px;
+  cursor: default;
+  transition: background-color 120ms ease;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+}
+
+.cMenuSettingsTabsContainer .setting-item.cMenuCommandItem:hover {
+  background-color: var(--background-secondary);
+  border-radius: 6px;
+}
+
+.cMenuSettingsTabsContainer .setting-item.cMenuCommandItem.is-dragging {
+  opacity: 0.4;
+}
+
+.cMenuSettingsTabsContainer .setting-item.cMenuCommandItem.cMenu-drop-before {
+  border-top-color: var(--interactive-accent);
+}
+
+.cMenuSettingsTabsContainer .setting-item.cMenuCommandItem.cMenu-drop-after {
+  border-bottom-color: var(--interactive-accent);
+}
+
+.cMenuDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  color: var(--text-muted);
+  margin-right: 8px;
+  padding: 4px 2px;
+  flex-shrink: 0;
+}
+
+.cMenuDragHandle:active {
+  cursor: grabbing;
+}
+
+.cMenuDragHandle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cMenuRowIconPreview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  border-radius: 4px;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  flex-shrink: 0;
+}
+
+.cMenuRowIconPreview svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cMenuOrderBtn {
+  padding: 2px 7px !important;
+  min-width: 26px;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   Built-in Branch & Comparison Callout Styles (Self-contained for sharing)
+   Supports: [!mind], [!branch], [!fork], [!brace], [!compare]
+   ========================================================================== */
+.callout[data-callout="branch"],
+.callout[data-callout="mind"],
+.callout[data-callout="fork"],
+.callout[data-callout="brace"] {
+  --branch-line-color: color-mix(in srgb, var(--text-muted) 72%, var(--background-primary));
+  --branch-bg: var(--background-secondary);
+  --branch-border: var(--background-modifier-border);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 1em 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.callout[data-callout="branch"] > .callout-title,
+.callout[data-callout="mind"] > .callout-title,
+.callout[data-callout="fork"] > .callout-title,
+.callout[data-callout="brace"] > .callout-title {
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  margin: 0;
+  max-width: 220px;
+  background-color: var(--branch-bg);
+  border: 1.5px solid var(--branch-border);
+  border-radius: 8px;
+  color: var(--text-normal);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  position: relative;
+}
+
+.callout[data-callout="branch"] > .callout-title > .callout-icon,
+.callout[data-callout="mind"] > .callout-title > .callout-icon,
+.callout[data-callout="fork"] > .callout-title > .callout-icon,
+.callout[data-callout="brace"] > .callout-title > .callout-icon {
+  display: none;
+}
+
+.callout[data-callout="branch"] > .callout-title:has(> .callout-title-inner:empty),
+.callout[data-callout="mind"] > .callout-title:has(> .callout-title-inner:empty),
+.callout[data-callout="fork"] > .callout-title:has(> .callout-title-inner:empty),
+.callout[data-callout="brace"] > .callout-title:has(> .callout-title-inner:empty) {
+  display: none;
+}
+
+.callout[data-callout="branch"] > .callout-content,
+.callout[data-callout="mind"] > .callout-content,
+.callout[data-callout="fork"] > .callout-content,
+.callout[data-callout="brace"] > .callout-content {
+  flex: 0 0 auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.callout[data-callout="branch"] > .callout-content > ul,
+.callout[data-callout="mind"] > .callout-content > ul,
+.callout[data-callout="fork"] > .callout-content > ul,
+.callout[data-callout="brace"] > .callout-content > ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative;
+}
+
+/* Hide Obsidian's built-in indentation vertical guide lines inside branch callouts */
+.callout[data-callout="branch"] ul::before,
+.callout[data-callout="mind"] ul::before,
+.callout[data-callout="fork"] ul::before,
+.callout[data-callout="brace"] ul::before,
+.callout[data-callout="compare"] ul::before {
+  display: none !important;
+}
+
+.callout[data-callout="branch"] .list-bullet,
+.callout[data-callout="mind"] .list-bullet,
+.callout[data-callout="fork"] .list-bullet,
+.callout[data-callout="brace"] .list-bullet,
+.callout[data-callout="compare"] .list-bullet,
+.callout[data-callout="branch"] .list-collapse-indicator,
+.callout[data-callout="mind"] .list-collapse-indicator,
+.callout[data-callout="fork"] .list-collapse-indicator,
+.callout[data-callout="brace"] .list-collapse-indicator,
+.callout[data-callout="compare"] .list-collapse-indicator {
+  display: none !important;
+}
+
+/* 1. [!branch] — Right-angle Tree (Horizontal multi-level cascading) */
+.callout[data-callout="branch"] > .callout-title {
+  margin-right: 18px;
+}
+
+.callout[data-callout="branch"] > .callout-title::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: calc(50% - 1px);
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="branch"] .callout-content ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding-left: 22px !important;
+  position: relative;
+}
+
+.callout[data-callout="branch"] .callout-content li {
+  position: relative;
+  width: fit-content;
+  min-width: 110px;
+  max-width: 340px;
+  margin: 6px 0 !important;
+  padding: 6px 12px !important;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="branch"] .callout-content li::marker {
+  display: none;
+  content: "";
+}
+
+.callout[data-callout="branch"] .callout-content li::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: -22px;
+  top: calc(50% - 1px);
+  width: 22px;
+  height: 0;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="branch"] .callout-content li::after {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: -22px;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="branch"] .callout-content li:first-child::after {
+  top: calc(50% - 1px);
+}
+
+.callout[data-callout="branch"] .callout-content li:last-child::after {
+  bottom: calc(50% - 1px);
+}
+
+.callout[data-callout="branch"] .callout-content li:only-child::after {
+  display: none;
+}
+
+/* Horizontal multi-level node for [!branch] */
+.callout[data-callout="branch"] .callout-content li.has-branch-children {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.callout[data-callout="branch"] .callout-content li.has-branch-children > .branch-node-label {
+  flex: 0 0 auto;
+  position: relative;
+  margin-right: 18px;
+  width: fit-content;
+  max-width: 240px;
+  padding: 6px 12px;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="branch"] .callout-content li.has-branch-children > .branch-node-label::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: calc(50% - 1px);
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="branch"] .callout-content li.has-branch-children > ul {
+  flex: 0 0 auto;
+  margin-top: 0 !important;
+  padding-left: 22px !important;
+}
+
+/* 2. [!mind] — Rounded Corner Curve Tree (XMind style, Horizontal multi-level) */
+.callout[data-callout="mind"] > .callout-title {
+  margin-right: 18px;
+}
+
+.callout[data-callout="mind"] > .callout-title::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: calc(50% - 1px);
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="mind"] .callout-content ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding-left: 24px !important;
+  position: relative;
+}
+
+.callout[data-callout="mind"] .callout-content li {
+  position: relative;
+  width: fit-content;
+  min-width: 110px;
+  max-width: 340px;
+  margin: 6px 0 !important;
+  padding: 6px 12px !important;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 8px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="mind"] .callout-content li::marker {
+  display: none;
+  content: "";
+}
+
+.callout[data-callout="mind"] .callout-content li::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: -24px;
+  top: calc(50% - 1px);
+  width: 24px;
+  height: 0;
+  background: transparent;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="mind"] .callout-content li::after {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  left: -24px;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  background: transparent;
+  border-left: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="mind"] .callout-content li:first-child::before {
+  top: calc(50% - 1px);
+  bottom: -4px;
+  height: auto;
+  background: transparent;
+  border-top: 2px solid var(--branch-line-color);
+  border-left: 2px solid var(--branch-line-color);
+  border-top-left-radius: 12px;
+}
+
+.callout[data-callout="mind"] .callout-content li:first-child::after {
+  display: none;
+}
+
+.callout[data-callout="mind"] .callout-content li:last-child::before {
+  top: -4px;
+  bottom: calc(50% - 1px);
+  height: auto;
+  background: transparent;
+  border-bottom: 2px solid var(--branch-line-color);
+  border-left: 2px solid var(--branch-line-color);
+  border-top: none;
+  border-bottom-left-radius: 12px;
+}
+
+.callout[data-callout="mind"] .callout-content li:last-child::after {
+  display: none;
+}
+
+.callout[data-callout="mind"] .callout-content li:only-child::before {
+  top: calc(50% - 1px);
+  bottom: auto;
+  height: 0;
+  border: none;
+  border-top: 2px solid var(--branch-line-color);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Horizontal multi-level node for [!mind] */
+.callout[data-callout="mind"] .callout-content li.has-branch-children {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.callout[data-callout="mind"] .callout-content li.has-branch-children > .branch-node-label {
+  flex: 0 0 auto;
+  position: relative;
+  margin-right: 18px;
+  width: fit-content;
+  max-width: 240px;
+  padding: 6px 12px;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 8px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="mind"] .callout-content li.has-branch-children > .branch-node-label::after {
+  content: "";
+  position: absolute;
+  right: -19px;
+  top: calc(50% - 1px);
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--branch-line-color);
+}
+
+.callout[data-callout="mind"] .callout-content li.has-branch-children > ul {
+  flex: 0 0 auto;
+  margin-top: 0 !important;
+  padding-left: 24px !important;
+}
+
+/* 3. [!fork] — Radial "<" Fork Lines (Auto-adapts 2/3/4/5 branches via :has()) */
+.callout[data-callout="fork"] > .callout-content > ul {
+  padding-left: 44px !important;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 40px 100%;
+}
+
+.callout[data-callout="fork"] > .callout-content > ul > li {
+  position: relative;
+  margin: 8px 0 !important;
+  padding: 7px 12px !important;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="fork"] > .callout-content > ul > li::marker {
+  display: none;
+  content: "";
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:only-child) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L40 50' stroke='%23888888' stroke-width='2' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:nth-child(2):last-child) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L40 24 M0 50 L40 76' stroke='%23888888' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:nth-child(3):last-child) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L40 16 M0 50 L40 50 M0 50 L40 84' stroke='%23888888' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:nth-child(4):last-child) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L40 12 M0 50 L40 37 M0 50 L40 63 M0 50 L40 88' stroke='%23888888' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:nth-child(5):last-child) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L40 10 M0 50 L40 30 M0 50 L40 50 M0 50 L40 70 M0 50 L40 90' stroke='%23888888' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="fork"] > .callout-content > ul:has(> li:nth-child(6)) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L18 50 M18 6 L18 94 M18 6 L40 6 M18 94 L40 94' stroke='%23888888' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+/* 4. [!brace] — Auto-Stretching Curly Brace "{" */
+.callout[data-callout="brace"] > .callout-content > ul {
+  padding-left: 34px !important;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 26px 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 100' preserveAspectRatio='none'%3E%3Cpath d='M24 3 C14 3 14 8 14 16 L14 40 C14 47 9 50 2 50 C9 50 14 53 14 60 L14 84 C14 92 14 97 24 97' stroke='%23888888' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+
+.callout[data-callout="brace"] > .callout-content > ul > li {
+  margin: 6px 0 !important;
+  padding: 6px 12px !important;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--branch-border);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="brace"] > .callout-content > ul > li::marker {
+  display: none;
+  content: "";
+}
+
+/* 5. [!compare] — Auto-Column Side-by-Side Comparison Cards */
+.callout[data-callout="compare"] {
+  padding: 10px 12px;
+  margin: 1em 0;
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+}
+
+.callout[data-callout="compare"] > .callout-title {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.callout[data-callout="compare"] > .callout-title > .callout-icon {
+  display: none;
+}
+
+.callout[data-callout="compare"] > .callout-title:has(> .callout-title-inner:empty) {
+  display: none;
+}
+
+.callout[data-callout="compare"] > .callout-content {
+  padding: 0;
+  margin: 0;
+}
+
+.callout[data-callout="compare"] > .callout-content > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.callout[data-callout="compare"] > .callout-content > ul > li {
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.callout[data-callout="compare"] > .callout-content > ul > li::marker {
+  display: none;
+  content: "";
+}
+
+/* ===== Status Bar Live Height Popover ===== */
+#cMenuModalBar.cMenu-dragging-bottom {
+  transition: none !important;
+}
+
+#cMenuStatusPopover {
+  position: fixed;
+  z-index: var(--layer-popover, 100);
+  width: 236px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: none;
+  font-size: 13px;
+  color: var(--text-normal);
+}
+
+#cMenuStatusPopover .cMenuPopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#cMenuStatusPopover .cMenuPopSliderBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#cMenuStatusPopover .cMenuPopValue {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+#cMenuStatusPopover .cMenuPopSlider {
+  width: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  background: linear-gradient(
+    to right,
+    var(--interactive-accent) 0%,
+    var(--interactive-accent) var(--cmenu-pct, 0%),
+    var(--background-modifier-border) var(--cmenu-pct, 0%),
+    var(--background-modifier-border) 100%
+  ) !important;
+  background-size: 100% 100% !important;
+}
+
+#cMenuStatusPopover .cMenuPopActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+#cMenuStatusPopover .cMenuPopActions button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px;
+  margin: 0;
+  cursor: pointer;
+}
+

@@ -1,0 +1,10 @@
+{
+  "id": "cmenu-neo",
+  "name": "cMenu neo",
+  "version": "1.2.0",
+  "minAppVersion": "0.9.12",
+  "description": "cMenu neo：深度汉化与增强改造版，支持自由合并命令分组（悬停展开/点击钉住双态子栏）、双栏单窗格居中跟随、状态栏实时调高浮窗、文件夹驱动模板分支，内置 5 种多级横向分支与对比（零外部CSS依赖）、波浪线与高亮颜色自定义。",
+  "author": "SkyWander506 (based on cMenu by Chetachi)",
+  "authorUrl": "https://github.com/SkyWander506",
+  "isDesktopOnly": true
+}
