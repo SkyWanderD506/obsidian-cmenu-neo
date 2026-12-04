@@ -5,6 +5,9 @@
 
 [English README](./README_EN.md) | [完整使用说明](./docs/使用说明-cMenu改造版.md) | [Releases 下载](https://github.com/SkyWander506/obsidian-cmenu-neo/releases)
 
+> [!NOTE]
+> **叠甲声明**：此项目全程由 **Gemini4Neon** 制作、修改、上传、发布，本人对技术问题一无所知，遇到技术疑问请直接询问 AI 🙏
+
 ---
 
 ## 为什么做 cMenu neo？

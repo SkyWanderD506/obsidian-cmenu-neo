@@ -5,6 +5,9 @@
 
 [中文说明 (Chinese README)](./README.md) | [Releases](https://github.com/SkyWander506/obsidian-cmenu-neo/releases)
 
+> [!NOTE]
+> **Disclaimer**: This project was entirely created, modified, uploaded, and published by **Gemini4Neon**. I know nothing about technical issues—if you have any questions, please ask an AI 🙏
+
 ---
 
 ## Highlights
