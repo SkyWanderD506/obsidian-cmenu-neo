@@ -29,7 +29,8 @@ EXTRA_CSS = r"""
   justify-content: center;
 }
 
-#cMenuModalBar .cMenuGroupBtn::after {
+#cMenuModalBar .cMenuGroupBtn::after,
+#cMenuModalBar .cMenuBranchFolderBtn::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -43,8 +44,13 @@ EXTRA_CSS = r"""
   transition: border-color 120ms ease, opacity 120ms ease;
 }
 
+#cMenuModalBar .cMenuBranchFolderBtn {
+  position: relative;
+}
+
 #cMenuModalBar .cMenuGroupWrap:hover .cMenuGroupBtn::after,
-#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn::after {
+#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn::after,
+#cMenuModalBar .cMenuBranchFolderBtn:hover::after {
   border-color: transparent var(--interactive-accent) transparent transparent;
   opacity: 1;
 }
@@ -772,6 +778,238 @@ EXTRA_CSS = r"""
   margin: 0;
   cursor: pointer;
 }
+
+/* ===== Custom Glyph Button & Unified Symbol/Template Modal ===== */
+.cMenuGlyphText {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 18px;
+  min-height: 18px;
+  color: currentColor;
+  font-family: var(--font-text), "Segoe UI Symbol", "Cambria Math", sans-serif;
+}
+
+.cMenuGlyphText.is-compact {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+.cMenuModeSeg {
+  display: inline-flex;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--background-secondary);
+}
+
+.cMenuModeSegBtn {
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  height: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-normal) !important;
+  cursor: pointer;
+}
+
+.cMenuModeSegBtn + .cMenuModeSegBtn {
+  border-left: 1px solid var(--background-modifier-border) !important;
+}
+
+.cMenuModeSegBtn.is-active {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+  font-weight: 600;
+}
+
+.cMenuSubEditorBox {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--interactive-accent);
+  background: var(--background-secondary);
+}
+
+.cMenuSubEditorTitle {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-normal);
+}
+
+.cMenuSubItemGlyphPreview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+}
+
+.cMenuSubItemMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cMenuRootHintBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: 12px;
+  color: var(--text-normal);
+}
+
+.cMenuRootHintMeta {
+  color: var(--text-muted);
+}
+
+.cMenuTemplateSelect {
+  max-width: 260px;
+}
+
+.cMenuNewDocPathPreview {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-accent);
+  font-family: var(--font-monospace);
+}
+
+.cMenuInlineCreateBox {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px dashed var(--interactive-accent);
+  background: var(--background-secondary);
+}
+
+.cMenuInlineRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+
+.cMenuInlineRowHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cMenuInlineRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cMenuInlineRow .cMenuColGlyph,
+.cMenuInlineRowHeader .cMenuColGlyph {
+  width: 68px;
+  flex: 0 0 68px;
+  text-align: center;
+}
+
+.cMenuInlineRow .cMenuColContent,
+.cMenuInlineRowHeader .cMenuColContent {
+  flex: 1.4 1 0;
+  min-width: 110px;
+}
+
+.cMenuInlineRow .cMenuColName,
+.cMenuInlineRowHeader .cMenuColName {
+  flex: 1 1 0;
+  min-width: 80px;
+}
+
+.cMenuInlineRow .cMenuColSelect {
+  flex: 1 1 0;
+  min-width: 150px;
+}
+
+.cMenuInlineRow .cMenuColAct,
+.cMenuInlineRowHeader .cMenuColAct {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.cMenuInlineRow .cMenuColAct button {
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  height: 26px !important;
+  min-width: 24px !important;
+}
+
+.cMenuInlineSlotCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cMenuInlineSlotCreate {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--background-modifier-border);
+}
+
+.cMenuInlineSlotCreate input,
+.cMenuInlineSlotCreate textarea {
+  width: 100%;
+  font-size: 12px;
+}
+
+.cMenuFolderPreviewBox {
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.cMenuFolderPreviewBox.is-warn {
+  border-color: var(--text-warning);
+  color: var(--text-warning);
+}
+
+#cMenuModalBar .cMenuHoverSubbar .cMenuFolderSubBtn {
+  width: auto !important;
+  min-width: 30px;
+  max-width: 150px;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 """
 
 GROUPS_ENGINE_JS = r"""
@@ -782,6 +1020,7 @@ const CMENU_BRANCH_TREE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="
 const CMENU_BRANCH_FORK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19.5 4.5 L4.5 12 L19.5 19.5 M4.5 12 H19.5"/></svg>`;
 const CMENU_BRANCH_BRACE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 4 C7.5 4 7.5 6 7.5 8.5 C7.5 10.5 6 12 4 12 C6 12 7.5 13.5 7.5 15.5 C7.5 18 7.5 20 10 20 M13.5 7 H20 M13.5 12 H20 M13.5 17 H20"/></svg>`;
 const CMENU_BRANCH_COMPARE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x="3" y="4" width="18" height="16" rx="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4 V20 M15 4 V20"/></svg>`;
+const CMENU_CORNER_L_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7 V16.5 H17"/></svg>`;
 
 function registerCustomLocalIcons() {
     obsidian.addIcon("wavy-glyph", CMENU_WAVY_ICON_SVG);
@@ -790,6 +1029,7 @@ function registerCustomLocalIcons() {
     obsidian.addIcon("branch-fork-glyph", CMENU_BRANCH_FORK_SVG);
     obsidian.addIcon("branch-brace-glyph", CMENU_BRANCH_BRACE_SVG);
     obsidian.addIcon("branch-compare-glyph", CMENU_BRANCH_COMPARE_SVG);
+    obsidian.addIcon("corner-glyph", CMENU_CORNER_L_SVG);
 }
 
 const BRANCH_TEMPLATE_SPECS = [
@@ -974,35 +1214,138 @@ function applyHighlightColorStyle(color) {
 }
 
 function attachHoverSubbar(app, cMenu, item) {
+    const bMode = item.type === "template-branch" ? getBranchMode(item) : null;
+    const isSnippetGroup = item.type === "template-branch" && bMode === "group";
+    const isFolderGroup = item.type === "template-branch" && bMode === "folder";
     const wrap = cMenu.createDiv({ cls: "cMenuGroupWrap" });
     const mainBtn = new obsidian.ButtonComponent(wrap);
     mainBtn
-        .setIcon(item.icon || "layers")
         .setClass("cMenuCommandItem")
-        .setTooltip(item.name || "命令分组");
+        .setTooltip(item.name || (isFolderGroup ? "模板目录" : isSnippetGroup ? "符号分组" : "命令分组"));
+    applyButtonDisplay(mainBtn.buttonEl, item.icon, isFolderGroup ? "git-branch" : isSnippetGroup ? "sparkles" : "layers");
     mainBtn.buttonEl.addClass("cMenuGroupBtn");
     mainBtn.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
 
     const subbar = wrap.createDiv({ cls: "cMenuHoverSubbar" });
-    const subs = Array.isArray(item.subCommands) ? item.subCommands : [];
-    if (subs.length === 0) {
-        const emptyBtn = new obsidian.ButtonComponent(subbar);
-        emptyBtn.setButtonText("空分组").setDisabled(true);
-    } else {
-        subs.forEach((sub) => {
-            const sb = new obsidian.ButtonComponent(subbar);
-            sb.setIcon(sub.icon || "command")
-                .setClass("cMenuCommandItem")
-                .setTooltip(sub.name || sub.id);
-            sb.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
-            sb.onClick(() => {
-                //@ts-ignore
-                app.commands.executeCommandById(sub.id);
-                if (!wrap.hasClass("is-pinned")) {
-                    subbar.removeClass("is-open");
-                }
-            });
+
+    const renderFolderSubbar = () => {
+        subbar.empty();
+        const folderPath = normalizeVaultPath(item.folderPath || "");
+        const folder = folderPath
+            ? app.vault.getAbstractFileByPath(folderPath)
+            : app.vault.getRoot();
+        if (!folder || !(folder instanceof obsidian.TFolder)) {
+            const emptyBtn = new obsidian.ButtonComponent(subbar);
+            emptyBtn.setButtonText(`未找到: ${folderPath || "/"}`).setDisabled(true);
+            return;
+        }
+        const children = (folder.children || []).slice().sort((a, b) => {
+            const aIsDir = a instanceof obsidian.TFolder;
+            const bIsDir = b instanceof obsidian.TFolder;
+            if (aIsDir !== bIsDir) return aIsDir ? 1 : -1;
+            return a.name.localeCompare(b.name, "zh-Hans-CN", { numeric: true });
         });
+        const validChildren = children.filter(
+            (c) => (c instanceof obsidian.TFolder) || (c instanceof obsidian.TFile && c.extension === "md")
+        );
+        if (validChildren.length === 0) {
+            const emptyBtn = new obsidian.ButtonComponent(subbar);
+            emptyBtn.setButtonText("空文件夹").setDisabled(true);
+            return;
+        }
+        const limit = Number(item.maxItems) > 0 ? Number(item.maxItems) : validChildren.length;
+        const directItems = validChildren.slice(0, limit);
+        const overflowItems = validChildren.slice(limit);
+
+        directItems.forEach((child) => {
+            const sb = new obsidian.ButtonComponent(subbar);
+            sb.setClass("cMenuCommandItem");
+            sb.buttonEl.addClass("cMenuFolderSubBtn");
+            sb.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
+            if (child instanceof obsidian.TFolder) {
+                sb.setButtonText(`📁 ${child.name} ▸`)
+                    .setTooltip(`子文件夹：${child.path}`);
+                sb.onClick((evt) => {
+                    const subMenu = new obsidian.Menu();
+                    populateFolderMenu(app, subMenu, child, item.maxItems || 0);
+                    const rect = sb.buttonEl.getBoundingClientRect();
+                    subMenu.showAtPosition({ x: rect.left, y: Math.max(8, rect.top - 6) });
+                });
+            } else {
+                sb.setButtonText(child.basename)
+                    .setTooltip(`插入模板：${child.path}`);
+                sb.onClick(() => {
+                    insertTemplateFile(app, child);
+                    if (!wrap.hasClass("is-pinned")) {
+                        subbar.removeClass("is-open");
+                    }
+                });
+            }
+        });
+
+        if (overflowItems.length > 0) {
+            const moreBtn = new obsidian.ButtonComponent(subbar);
+            moreBtn.setClass("cMenuCommandItem");
+            moreBtn.buttonEl.addClass("cMenuFolderSubBtn");
+            moreBtn.setButtonText(`更多 (${overflowItems.length}) ▸`)
+                .setTooltip("展开其余模板");
+            moreBtn.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
+            moreBtn.onClick(() => {
+                const subMenu = new obsidian.Menu();
+                overflowItems.forEach((child) => {
+                    if (child instanceof obsidian.TFolder) {
+                        subMenu.addItem((mi) => {
+                            mi.setTitle(child.name).setIcon("folder");
+                            if (typeof mi.setSubmenu === "function") {
+                                populateFolderMenu(app, mi.setSubmenu(), child, item.maxItems || 0);
+                            }
+                        });
+                    } else if (child instanceof obsidian.TFile && child.extension === "md") {
+                        subMenu.addItem((mi) => {
+                            mi.setTitle(child.basename)
+                                .setIcon("file-text")
+                                .onClick(() => insertTemplateFile(app, child));
+                        });
+                    }
+                });
+                const rect = moreBtn.buttonEl.getBoundingClientRect();
+                subMenu.showAtPosition({ x: rect.left, y: Math.max(8, rect.top - 6) });
+            });
+        }
+    };
+
+    if (isFolderGroup) {
+        renderFolderSubbar();
+    } else {
+        const subs = isSnippetGroup
+            ? (Array.isArray(item.subItems) ? item.subItems : [])
+            : (Array.isArray(item.subCommands) ? item.subCommands : []);
+        if (subs.length === 0) {
+            const emptyBtn = new obsidian.ButtonComponent(subbar);
+            emptyBtn.setButtonText("空分组").setDisabled(true);
+        } else {
+            subs.forEach((sub) => {
+                const sb = new obsidian.ButtonComponent(subbar);
+                sb.setClass("cMenuCommandItem")
+                    .setTooltip(sub.name || sub.id || "插入");
+                applyButtonDisplay(sb.buttonEl, sub.icon, isSnippetGroup ? (sub.sourceType === "file" ? "file-text" : "sparkles") : "command");
+                if (isSnippetGroup && !sb.buttonEl.querySelector("svg") && (sb.buttonEl.textContent || "").trim().length > 2) {
+                    sb.buttonEl.addClass("cMenuFolderSubBtn");
+                }
+                sb.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
+                sb.onClick(() => {
+                    if (isSnippetGroup) {
+                        executeSnippetSource(app, sub);
+                    } else {
+                        //@ts-ignore
+                        app.commands.executeCommandById(sub.id);
+                    }
+                    if (!wrap.hasClass("is-pinned")) {
+                        subbar.removeClass("is-open");
+                    }
+                });
+            });
+        }
     }
 
     let closeTimer = null;
@@ -1010,6 +1353,9 @@ function attachHoverSubbar(app, cMenu, item) {
         if (closeTimer) {
             clearTimeout(closeTimer);
             closeTimer = null;
+        }
+        if (isFolderGroup) {
+            renderFolderSubbar();
         }
         cMenu.querySelectorAll(".cMenuGroupWrap").forEach((otherWrap) => {
             if (otherWrap !== wrap && !otherWrap.hasClass("is-pinned")) {
@@ -1055,189 +1401,7 @@ function attachHoverSubbar(app, cMenu, item) {
     });
 }
 
-class GroupCommandPicker extends obsidian.FuzzySuggestModal {
-    constructor(plugin, onPick) {
-        super(plugin.app);
-        this.plugin = plugin;
-        this.onPick = onPick;
-        this.setPlaceholder("搜索要加入该分组的命令...");
-    }
-    getItems() {
-        //@ts-ignore
-        return this.app.commands.listCommands();
-    }
-    getItemText(item) {
-        return item.name;
-    }
-    onChooseItem(item) {
-        const picked = {
-            id: item.id,
-            name: item.name,
-            icon: item.icon || "command",
-        };
-        this.onPick(picked);
-    }
-}
-
-class CommandGroupModal extends obsidian.Modal {
-    constructor(app, plugin, existingItem, onSave) {
-        super(app);
-        this.plugin = plugin;
-        this.existingItem = existingItem;
-        this.onSave = onSave;
-        this.name = existingItem ? existingItem.name : "新建命令分组";
-        this.icon = existingItem ? (existingItem.icon || "layers") : "layers";
-        this.subCommands = existingItem && Array.isArray(existingItem.subCommands)
-            ? existingItem.subCommands.map((s) => Object.assign({}, s))
-            : [];
-        this.pulledFromMainIds = [];
-    }
-    onOpen() {
-        this.render();
-    }
-    render() {
-        const { contentEl } = this;
-        contentEl.empty();
-        contentEl.createEl("h2", {
-            text: this.existingItem ? "编辑命令分组" : "添加命令分组",
-        });
-
-        new obsidian.Setting(contentEl)
-            .setName("分组名称")
-            .setDesc("悬停在底部图标上时显示的提示文字")
-            .addText((t) =>
-                t.setValue(this.name).onChange((v) => (this.name = v))
-            );
-
-        new obsidian.Setting(contentEl)
-            .setName("分组主图标")
-            .setDesc("可使用 underline-glyph / superscript-glyph / highlight-glyph / wavy-glyph 或任意 Lucide 图标名（如 layers、sparkles）")
-            .addText((t) =>
-                t.setValue(this.icon).onChange((v) => (this.icon = v.trim() || "layers"))
-            );
-
-        // Quick pull from existing main bar commands
-        const mainPlainCmds = (this.plugin.settings.menuCommands || []).filter(
-            (c) => c && c.type !== "command-group" && c.type !== "template-branch" && !this.pulledFromMainIds.includes(c.id)
-        );
-        if (mainPlainCmds.length > 0) {
-            let selectedId = mainPlainCmds[0].id;
-            new obsidian.Setting(contentEl)
-                .setName("从底部主栏移入已有按钮")
-                .setDesc("把底部主栏的某个按钮合并进本分组（保存后自动从主栏移入）")
-                .addDropdown((dd) => {
-                    mainPlainCmds.forEach((c) => dd.addOption(c.id, c.name));
-                    dd.setValue(selectedId).onChange((v) => (selectedId = v));
-                })
-                .addButton((btn) =>
-                    btn.setButtonText("移入本组").onClick(() => {
-                        const found = mainPlainCmds.find((c) => c.id === selectedId);
-                        if (found) {
-                            this.subCommands.push({ id: found.id, name: found.name, icon: found.icon || "command" });
-                            this.pulledFromMainIds.push(found.id);
-                            this.render();
-                        }
-                    })
-                );
-        }
-
-        new obsidian.Setting(contentEl)
-            .setName("悬停子栏按钮列表（从左到右顺序）")
-            .setDesc("点 ↑ / ↓ 调整悬停展开时的图标顺序，也可以从命令库新增任意命令")
-            .addButton((btn) =>
-                btn.setButtonText("+ 从命令库添加").setCta().onClick(() => {
-                    new GroupCommandPicker(this.plugin, (picked) => {
-                        this.subCommands.push(picked);
-                        this.render();
-                    }).open();
-                })
-            );
-
-        const listEl = contentEl.createDiv({ cls: "cMenuGroupSubList" });
-        if (this.subCommands.length === 0) {
-            listEl.createEl("p", { text: "当前分组还没有按钮，请从上方移入或添加命令。" });
-        } else {
-            this.subCommands.forEach((sub, idx) => {
-                const row = listEl.createDiv({ cls: "cMenuGroupSubItem" });
-                const titleBox = row.createDiv({ cls: "cMenuGroupSubItemTitle" });
-                const iconSpan = titleBox.createSpan();
-                obsidian.setIcon(iconSpan, sub.icon || "command");
-                titleBox.createSpan({ text: `${idx + 1}. ${sub.name}` });
-
-                const actions = row.createDiv({ cls: "cMenuGroupSubItemActions" });
-                if (idx > 0) {
-                    const upBtn = actions.createEl("button", { text: "↑" });
-                    upBtn.setAttribute("aria-label", "左移");
-                    upBtn.addEventListener("click", () => {
-                        const tmp = this.subCommands[idx - 1];
-                        this.subCommands[idx - 1] = this.subCommands[idx];
-                        this.subCommands[idx] = tmp;
-                        this.render();
-                    });
-                }
-                if (idx < this.subCommands.length - 1) {
-                    const downBtn = actions.createEl("button", { text: "↓" });
-                    downBtn.setAttribute("aria-label", "右移");
-                    downBtn.addEventListener("click", () => {
-                        const tmp = this.subCommands[idx + 1];
-                        this.subCommands[idx + 1] = this.subCommands[idx];
-                        this.subCommands[idx] = tmp;
-                        this.render();
-                    });
-                }
-                const ejectBtn = actions.createEl("button", { text: "移出" });
-                ejectBtn.setAttribute("aria-label", "移出到主栏");
-                ejectBtn.addEventListener("click", () => {
-                    const [removed] = this.subCommands.splice(idx, 1);
-                    this.plugin.settings.menuCommands.push({
-                        id: removed.id,
-                        name: removed.name,
-                        icon: removed.icon || "command",
-                        enabled: true,
-                    });
-                    this.render();
-                });
-                const delBtn = actions.createEl("button", { text: "删" });
-                delBtn.setAttribute("aria-label", "删除");
-                delBtn.addEventListener("click", () => {
-                    this.subCommands.splice(idx, 1);
-                    this.render();
-                });
-            });
-        }
-
-        new obsidian.Setting(contentEl)
-            .addButton((btn) =>
-                btn.setButtonText("保存")
-                    .setCta()
-                    .onClick(() => {
-                        if (this.pulledFromMainIds.length > 0) {
-                            this.plugin.settings.menuCommands = this.plugin.settings.menuCommands.filter(
-                                (c) => !(c && c.type !== "command-group" && c.type !== "template-branch" && this.pulledFromMainIds.includes(c.id))
-                            );
-                        }
-                        const item = this.existingItem || {
-                            id: `cmenu-group:${Date.now()}`,
-                            type: "command-group",
-                            enabled: true,
-                        };
-                        item.name = this.name.trim() || "命令分组";
-                        item.icon = this.icon.trim() || "layers";
-                        item.type = "command-group";
-                        item.subCommands = this.subCommands;
-                        if (typeof item.enabled === "undefined") item.enabled = true;
-                        this.onSave(item);
-                        this.close();
-                    })
-            )
-            .addButton((btn) =>
-                btn.setButtonText("取消").onClick(() => this.close())
-            );
-    }
-    onClose() {
-        this.contentEl.empty();
-    }
-}
+const CommandGroupModal = UnifiedButtonModal;
 /* ===== End cMenu Local Groups, Wavy & Highlight Color Engine ===== */
 """
 
@@ -1272,11 +1436,11 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
             "/* ===== End cMenu Local Branch Template Engine ===== */",
             "/* ===== End cMenu Local Branch Template Engine ===== */\n" + GROUPS_ENGINE_JS,
         ),
-        # 2. Add highlightColor to DEFAULT_SETTINGS
+        # 2. Add highlightColor & templateRootFolder to DEFAULT_SETTINGS
         (
             "default_highlight_color",
             "    cMenuNumRows: 9,\n};",
-            '    cMenuNumRows: 9,\n    highlightColor: "",\n};',
+            '    cMenuNumRows: 9,\n    highlightColor: "",\n    templateRootFolder: "模板",\n};',
         ),
         # 3. Dynamic grid columns so hidden/grouped items shrink neatly
         (
@@ -1329,24 +1493,34 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                     attachHoverSubbar(app, cMenu, item);
                     return;
                 }
+                if (item.type === "template-branch") {
+                    const mode = getBranchMode(item);
+                    if (mode === "group" || mode === "folder") {
+                        attachHoverSubbar(app, cMenu, item);
+                        return;
+                    }
+                    var button = new obsidian.ButtonComponent(cMenu);
+                    button
+                        .setClass("cMenuCommandItem")
+                        .setTooltip(item.name || "符号 / 模板");
+                    applyButtonDisplay(button.buttonEl, item.icon, item.sourceType === "file" ? "file-text" : "sparkles");
+                    button.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
+                    button.buttonEl.addClass("cMenuBranchItem");
+                    button.onClick(() => {
+                        executeSnippetSource(app, item);
+                    });
+                    return;
+                }
                 var button = new obsidian.ButtonComponent(cMenu);
                 button
-                    .setIcon(item.icon || "git-branch")
                     .setClass("cMenuCommandItem")
                     .setTooltip(item.name);
+                applyButtonDisplay(button.buttonEl, item.icon, "command");
                 button.buttonEl.addEventListener("mousedown", (e) => e.preventDefault());
-                if (item.type === "template-branch") {
-                    button.buttonEl.addClass("cMenuBranchItem");
-                    button.onClick((evt) => {
-                        openTemplateBranchMenu(app, item, evt, button.buttonEl);
-                    });
-                }
-                else {
-                    button.onClick(() => {
-                        //@ts-ignore
-                        app.commands.executeCommandById(item.id);
-                    });
-                }
+                button.onClick(() => {
+                    //@ts-ignore
+                    app.commands.executeCommandById(item.id);
+                });
             });""",
         ),
         # 5a. Add Bottom Offset slider right after Columns slider
@@ -1371,13 +1545,41 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
         new obsidian.Setting(containerEl)
             .setName("刷新工具栏")""",
         ),
-        # 5b. Add Highlight Color setting + "+ 命令分组" button + group edit row in cMenuSettingTab
+        # 5b. Add Highlight Color setting + Template Root Folder + unified "+ 添加按钮" entry
         (
             "settings_highlight_and_group_btn",
             """        new obsidian.Setting(containerEl)
             .setName("按钮与模板分支管理")
             .setDesc("自由拖拽排序、开关显示/隐藏，或点击右侧按钮添加普通命令 / 模板分支入口（绑定库内文件夹）。")
-            .addButton((branchBtn) => {""",
+            .addButton((branchBtn) => {
+            branchBtn
+                .setButtonText("+ 符号 / 模板")
+                .setTooltip("添加单按钮或多按钮（各自均支持直接打符号或选模板 .md）")
+                .setCta()
+                .onClick(() => {
+                new TemplateBranchModal(this.app, this.plugin, null, (newBranch) => __awaiter(this, void 0, void 0, function* () {
+                    this.plugin.settings.menuCommands.push(newBranch);
+                    yield this.plugin.saveSettings();
+                    this.display();
+                    setTimeout(() => {
+                        dispatchEvent(new Event("cMenu-NewCommand"));
+                    }, 100);
+                })).open();
+            });
+        })
+            .addButton((addButton) => {
+            addButton
+                .setIcon("cMenuAdd")
+                .setTooltip("添加普通命令")
+                .setClass("cMenuSettingsButton")
+                .setClass("cMenuSettingsButtonAdd")
+                .onClick(() => {
+                new CommandPicker(this.plugin).open();
+                setTimeout(() => {
+                    dispatchEvent(new Event("cMenu-NewCommand"));
+                }, 100);
+            });
+        });""",
             """        const hlSetting = new obsidian.Setting(containerEl)
             .setName("高亮颜色")
             .setDesc("自定义 ==高亮== 的背景色（实时全库生效，不污染 Markdown 源码）。");
@@ -1418,25 +1620,119 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
             }));
         });
 
+        // Global Template Root Folder Picker (for Templates)
+        const curRootFolder = getTemplateRootFolder(this.plugin);
+        const vaultFolders = listAllVaultFolders(this.app);
+        const curRootExists = curRootFolder === "" || (this.app.vault.getAbstractFileByPath(curRootFolder) instanceof obsidian.TFolder);
+        const tplFolderSetting = new obsidian.Setting(containerEl)
+            .setName("模板存放文件夹")
+            .setDesc("选定存放模板 .md 文档的文件夹；下方「+ 添加按钮」里选择模板 (.md) 时将自动从此文件夹扫描文档并支持新建。");
+
+        const tplFolderSelect = tplFolderSetting.controlEl.createEl("select", { cls: "dropdown cMenuTemplateSelect" });
+        const folderOptionValues = new Set();
+        vaultFolders.forEach((fp) => {
+            const label = fp === "" ? "/（库根目录）" : fp;
+            tplFolderSelect.createEl("option", { value: fp, text: label });
+            folderOptionValues.add(fp);
+        });
+        if (!folderOptionValues.has(curRootFolder)) {
+            tplFolderSelect.createEl("option", {
+                value: curRootFolder,
+                text: `${curRootFolder}（尚未创建）`,
+            });
+            folderOptionValues.add(curRootFolder);
+        }
+        tplFolderSelect.createEl("option", {
+            value: "__create_folder__",
+            text: "➕ 新建模板文件夹...",
+        });
+        tplFolderSelect.value = this._creatingTemplateFolder ? "__create_folder__" : curRootFolder;
+        tplFolderSelect.addEventListener("change", () => __awaiter(this, void 0, void 0, function* () {
+            if (tplFolderSelect.value === "__create_folder__") {
+                this._creatingTemplateFolder = true;
+                this.display();
+                return;
+            }
+            this._creatingTemplateFolder = false;
+            this.plugin.settings.templateRootFolder = normalizeVaultPath(tplFolderSelect.value);
+            yield this.plugin.saveSettings();
+            new obsidian.Notice(`已绑定模板文件夹：${this.plugin.settings.templateRootFolder || "/ (库根目录)"}`);
+            this.display();
+        }));
+
+        if (!curRootExists && !this._creatingTemplateFolder) {
+            tplFolderSetting.addButton((btn) => {
+                btn.setButtonText("一键创建")
+                    .setCta()
+                    .setTooltip(`在库中创建文件夹 ${curRootFolder}`)
+                    .onClick(() => __awaiter(this, void 0, void 0, function* () {
+                    try {
+                        yield ensureVaultFolder(this.app, curRootFolder);
+                        new obsidian.Notice(`已创建模板文件夹：${curRootFolder}`);
+                        this.display();
+                    } catch (e) {
+                        new obsidian.Notice("创建文件夹失败：" + (e && e.message ? e.message : String(e)));
+                    }
+                }));
+            });
+        }
+
+        if (this._creatingTemplateFolder) {
+            const createBox = containerEl.createDiv({ cls: "cMenuInlineCreateBox" });
+            let draftFolderPath = "";
+            new obsidian.Setting(createBox)
+                .setName("新建模板文件夹路径")
+                .setDesc("填写库内相对路径（例如：模板 或 笔记资源/模板）")
+                .addText((t) => {
+                    t.setPlaceholder("例如：模板")
+                        .onChange((v) => (draftFolderPath = v));
+                    setTimeout(() => t.inputEl.focus(), 30);
+                })
+                .addButton((btn) => {
+                    btn.setButtonText("创建并绑定")
+                        .setCta()
+                        .onClick(() => __awaiter(this, void 0, void 0, function* () {
+                        const clean = normalizeVaultPath(draftFolderPath);
+                        if (!clean) {
+                            new obsidian.Notice("请输入文件夹名称");
+                            return;
+                        }
+                        try {
+                            yield ensureVaultFolder(this.app, clean);
+                            this.plugin.settings.templateRootFolder = clean;
+                            this._creatingTemplateFolder = false;
+                            yield this.plugin.saveSettings();
+                            new obsidian.Notice(`已创建并绑定模板文件夹：${clean}`);
+                            this.display();
+                        } catch (e) {
+                            new obsidian.Notice("创建文件夹失败：" + (e && e.message ? e.message : String(e)));
+                        }
+                    }));
+                })
+                .addButton((btn) => {
+                    btn.setButtonText("取消").onClick(() => {
+                        this._creatingTemplateFolder = false;
+                        this.display();
+                    });
+                });
+        }
+
         new obsidian.Setting(containerEl)
-            .setName("按钮与分组 / 模板分支管理")
-            .setDesc("自由拖拽排序、开关显示/隐藏，或添加「命令分组（悬停展开子栏）」「模板分支」「普通命令」。")
-            .addButton((groupBtn) => {
-            groupBtn
-                .setButtonText("+ 命令分组")
-                .setTooltip("添加一个鼠标悬停展开子栏的命令分组")
+            .setName("按钮管理")
+            .setDesc("自由拖拽排序、开关显示/隐藏，或点击右侧「+ 添加按钮」统一添加命令、符号与模板（均支持单按钮 / 按钮合并）。")
+            .addButton((addBtn) => {
+            addBtn
+                .setButtonText("+ 添加按钮")
+                .setTooltip("添加按钮：单按钮 / 按钮合并 × 命令 / 符号 / 模板 (.md)")
+                .setCta()
                 .onClick(() => {
-                new CommandGroupModal(this.app, this.plugin, null, (newGroup) => __awaiter(this, void 0, void 0, function* () {
-                    this.plugin.settings.menuCommands.push(newGroup);
+                new UnifiedButtonModal(this.app, this.plugin, null, (newItem) => __awaiter(this, void 0, void 0, function* () {
+                    this.plugin.settings.menuCommands.push(newItem);
                     yield this.plugin.saveSettings();
-                    this.display();
-                    setTimeout(() => {
-                        dispatchEvent(new Event("cMenu-NewCommand"));
-                    }, 100);
+                    refreshCMenuKeepingScroll(this);
                 })).open();
             });
-        })
-            .addButton((branchBtn) => {""",
+        });""",
         ),
         # 6. Replace broken SortableJS with native HTML5 drag-and-drop + grip handle + icon preview + up/down buttons
         (
@@ -1509,17 +1805,39 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
         this.plugin.settings.menuCommands.forEach((newCommand, idx) => {
             const isBranch = newCommand.type === "template-branch";
             const isGroup = newCommand.type === "command-group";
-            const prefixLabel = isBranch ? "[分支] " : isGroup ? "[分组] " : "";
+            const bMode = isBranch ? getBranchMode(newCommand) : null;
+            const subsForLabel = (isBranch && bMode === "group" && Array.isArray(newCommand.subItems)) ? newCommand.subItems : [];
+            const allGroupFiles = subsForLabel.length > 0 && subsForLabel.every((s) => s.sourceType === "file");
+            const prefixLabel = isBranch
+                ? (bMode === "single"
+                    ? (newCommand.sourceType === "file" ? "[单按钮·模板] " : "[单按钮·符号] ")
+                    : bMode === "group"
+                        ? (allGroupFiles ? "[按钮合并·模板] " : "[按钮合并·符号] ")
+                        : "[按钮合并·模板目录] ")
+                : isGroup ? "[按钮合并·命令] " : "[单按钮·命令] ";
             const setting = new obsidian.Setting(cMenuCommandsContainer)
                 .setClass("cMenuCommandItem")
                 .setName(`${idx + 1}. ${prefixLabel}${newCommand.name}`);
             if (isBranch) {
-                const limitLabel = Number(newCommand.maxItems) > 0 ? `${newCommand.maxItems} 条` : "不限";
-                setting.setDesc(`文件夹: ${newCommand.folderPath || "/"} | 图标: ${newCommand.icon || "git-branch"} | 单层上限: ${limitLabel}`);
+                if (bMode === "single") {
+                    const descText = newCommand.sourceType === "file"
+                        ? `直插文件: ${newCommand.filePath || "未指定"}`
+                        : `直接插入: ${(newCommand.content || "").replace(/\\n/g, "↵").slice(0, 28) || "(空)"}`;
+                    setting.setDesc(descText);
+                } else if (bMode === "group") {
+                    const subs = Array.isArray(newCommand.subItems) ? newCommand.subItems : [];
+                    const names = subs.map((s) => s.icon || s.name).join(" / ") || "空";
+                    setting.setDesc(`悬停子栏 (${subs.length} 项): ${names}`);
+                } else {
+                    const limitLabel = Number(newCommand.maxItems) > 0 ? `${newCommand.maxItems} 条` : "不限";
+                    setting.setDesc(`文件夹: ${newCommand.folderPath || "/"} | 图标: ${newCommand.icon || "git-branch"} | 单层上限: ${limitLabel}`);
+                }
             } else if (isGroup) {
                 const subs = Array.isArray(newCommand.subCommands) ? newCommand.subCommands : [];
                 const names = subs.map((s) => s.name).join(" / ") || "空";
                 setting.setDesc(`悬停子栏 (${subs.length} 个): ${names}`);
+            } else {
+                setting.setDesc(`命令 ID: ${newCommand.id || "未指定"}`);
             }
 
             // Prepend explicit drag handle + icon preview
@@ -1531,7 +1849,7 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
 
             const previewEl = document.createElement("span");
             previewEl.className = "cMenuRowIconPreview";
-            obsidian.setIcon(previewEl, newCommand.icon || (isBranch ? "git-branch" : isGroup ? "layers" : "command"));
+            applyButtonDisplay(previewEl, newCommand.icon, isBranch ? (bMode === "single" ? "sparkles" : "git-branch") : isGroup ? "layers" : "command");
 
             rowEl.insertBefore(previewEl, rowEl.firstChild);
             rowEl.insertBefore(handleEl, rowEl.firstChild);
@@ -1637,32 +1955,27 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                     refreshCMenuKeepingScroll(this);
                 }));
             });
-            if (isBranch) {
-                setting.addButton((editButton) => {
-                    editButton
-                        .setIcon("pencil")
-                        .setTooltip("编辑分支入口")
-                        .onClick(() => {
-                        new TemplateBranchModal(this.app, this.plugin, newCommand, () => __awaiter(this, void 0, void 0, function* () {
-                            yield this.plugin.saveSettings();
-                            refreshCMenuKeepingScroll(this);
-                        })).open();
-                    });
+            if (isBranch && bMode === "single" && newCommand.sourceType === "file" && newCommand.filePath) {
+                setting.addButton((openBtn) => {
+                    openBtn
+                        .setIcon("file-edit")
+                        .setTooltip(`在编辑器中打开模板：${newCommand.filePath}`)
+                        .onClick(() => __awaiter(this, void 0, void 0, function* () {
+                        yield openMarkdownFileInEditor(this.app, newCommand.filePath, true);
+                    }));
                 });
             }
-            if (isGroup) {
-                setting.addButton((editButton) => {
-                    editButton
-                        .setIcon("pencil")
-                        .setTooltip("编辑分组与子栏排序")
-                        .onClick(() => {
-                        new CommandGroupModal(this.app, this.plugin, newCommand, () => __awaiter(this, void 0, void 0, function* () {
-                            yield this.plugin.saveSettings();
-                            refreshCMenuKeepingScroll(this);
-                        })).open();
-                    });
+            setting.addButton((editButton) => {
+                editButton
+                    .setIcon("pencil")
+                    .setTooltip("编辑按钮")
+                    .onClick(() => {
+                    new UnifiedButtonModal(this.app, this.plugin, newCommand, () => __awaiter(this, void 0, void 0, function* () {
+                        yield this.plugin.saveSettings();
+                        refreshCMenuKeepingScroll(this);
+                    })).open();
                 });
-            }""",
+            });""",
         ),
         # 7. Register custom icons, branch commands, horizontal multi-level processor & highlight color in onload()
         (
@@ -1878,10 +2191,16 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
             const actionsRow = pop.createDiv({ cls: "cMenuPopActions" });
             new obsidian.ButtonComponent(actionsRow)
                 .setIcon("plus")
-                .setTooltip("添加命令")
+                .setTooltip("添加按钮（命令 / 符号 / 模板）")
                 .onClick(() => {
                 closePopover();
-                new CommandPicker(this).open();
+                new UnifiedButtonModal(this.app, this, null, (newItem) => __awaiter(this, void 0, void 0, function* () {
+                    this.settings.menuCommands.push(newItem);
+                    yield this.saveSettings();
+                    setTimeout(() => {
+                        dispatchEvent(new Event("cMenu-NewCommand"));
+                    }, 100);
+                })).open();
             });
             new obsidian.ButtonComponent(actionsRow)
                 .setIcon("refresh-cw")
