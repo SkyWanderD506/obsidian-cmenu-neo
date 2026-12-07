@@ -242,7 +242,8 @@ CMENU SUPPORT
   justify-content: center;
 }
 
-#cMenuModalBar .cMenuGroupBtn::after {
+#cMenuModalBar .cMenuGroupBtn::after,
+#cMenuModalBar .cMenuBranchFolderBtn::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -256,8 +257,13 @@ CMENU SUPPORT
   transition: border-color 120ms ease, opacity 120ms ease;
 }
 
+#cMenuModalBar .cMenuBranchFolderBtn {
+  position: relative;
+}
+
 #cMenuModalBar .cMenuGroupWrap:hover .cMenuGroupBtn::after,
-#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn::after {
+#cMenuModalBar .cMenuGroupWrap.is-pinned .cMenuGroupBtn::after,
+#cMenuModalBar .cMenuBranchFolderBtn:hover::after {
   border-color: transparent var(--interactive-accent) transparent transparent;
   opacity: 1;
 }
@@ -984,5 +990,237 @@ CMENU SUPPORT
   padding: 0 6px;
   margin: 0;
   cursor: pointer;
+}
+
+/* ===== Custom Glyph Button & Unified Symbol/Template Modal ===== */
+.cMenuGlyphText {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 18px;
+  min-height: 18px;
+  color: currentColor;
+  font-family: var(--font-text), "Segoe UI Symbol", "Cambria Math", sans-serif;
+}
+
+.cMenuGlyphText.is-compact {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+.cMenuModeSeg {
+  display: inline-flex;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--background-secondary);
+}
+
+.cMenuModeSegBtn {
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  height: auto !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-normal) !important;
+  cursor: pointer;
+}
+
+.cMenuModeSegBtn + .cMenuModeSegBtn {
+  border-left: 1px solid var(--background-modifier-border) !important;
+}
+
+.cMenuModeSegBtn.is-active {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+  font-weight: 600;
+}
+
+.cMenuSubEditorBox {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--interactive-accent);
+  background: var(--background-secondary);
+}
+
+.cMenuSubEditorTitle {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-normal);
+}
+
+.cMenuSubItemGlyphPreview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+}
+
+.cMenuSubItemMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cMenuRootHintBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: 12px;
+  color: var(--text-normal);
+}
+
+.cMenuRootHintMeta {
+  color: var(--text-muted);
+}
+
+.cMenuTemplateSelect {
+  max-width: 260px;
+}
+
+.cMenuNewDocPathPreview {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-accent);
+  font-family: var(--font-monospace);
+}
+
+.cMenuInlineCreateBox {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px dashed var(--interactive-accent);
+  background: var(--background-secondary);
+}
+
+.cMenuInlineRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+
+.cMenuInlineRowHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cMenuInlineRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cMenuInlineRow .cMenuColGlyph,
+.cMenuInlineRowHeader .cMenuColGlyph {
+  width: 68px;
+  flex: 0 0 68px;
+  text-align: center;
+}
+
+.cMenuInlineRow .cMenuColContent,
+.cMenuInlineRowHeader .cMenuColContent {
+  flex: 1.4 1 0;
+  min-width: 110px;
+}
+
+.cMenuInlineRow .cMenuColName,
+.cMenuInlineRowHeader .cMenuColName {
+  flex: 1 1 0;
+  min-width: 80px;
+}
+
+.cMenuInlineRow .cMenuColSelect {
+  flex: 1 1 0;
+  min-width: 150px;
+}
+
+.cMenuInlineRow .cMenuColAct,
+.cMenuInlineRowHeader .cMenuColAct {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.cMenuInlineRow .cMenuColAct button {
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  height: 26px !important;
+  min-width: 24px !important;
+}
+
+.cMenuInlineSlotCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cMenuInlineSlotCreate {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--background-modifier-border);
+}
+
+.cMenuInlineSlotCreate input,
+.cMenuInlineSlotCreate textarea {
+  width: 100%;
+  font-size: 12px;
+}
+
+.cMenuFolderPreviewBox {
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.cMenuFolderPreviewBox.is-warn {
+  border-color: var(--text-warning);
+  color: var(--text-warning);
+}
+
+#cMenuModalBar .cMenuHoverSubbar .cMenuFolderSubBtn {
+  width: auto !important;
+  min-width: 30px;
+  max-width: 150px;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
