@@ -2122,8 +2122,8 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
 def patch_manifest(manifest_path: pathlib.Path) -> str:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     target_version = "1.2.1"
-    target_author = "SkyWander506 (based on cMenu by Chetachi)"
-    target_author_url = "https://github.com/SkyWander506"
+    target_author = "SkyWanderD506 (based on cMenu by Chetachi)"
+    target_author_url = "https://github.com/SkyWanderD506"
     target_desc = "cMenu neo：深度汉化与增强改造版，提供三合一 2×3 统一添加入口（单按钮/按钮合并 × 命令/符号/模板 .md）、全局模板文件夹扫描与新建、悬停展开/点击钉住双态子栏、双栏单窗格居中跟随、状态栏实时调高浮窗，内置 5 种多级横向分支与对比（零外部CSS依赖）、波浪线/竖折定制图标与高亮颜色自定义。"
     if (
         data.get("id") == "cmenu-neo"

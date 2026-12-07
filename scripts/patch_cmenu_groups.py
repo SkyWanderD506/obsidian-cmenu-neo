@@ -2313,7 +2313,7 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
         const modCredit = createEl("p");
         credit.appendText("原版 cMenu 由 Chetachi 开发");
         credit.setAttribute("style", "color: var(--text-muted); margin-bottom: 4px;");
-        modCredit.appendText("新版本适配与功能增强改造（cMenu neo）由 SkyWander506（借助 Gemini Neon）完成");
+        modCredit.appendText("新版本适配与功能增强改造（cMenu neo）由 SkyWanderD506（借助 Gemini Neon）完成");
         modCredit.setAttribute("style", "color: var(--text-muted); margin-top: 0;");
         cDonationDiv.appendChild(credit);
         cDonationDiv.appendChild(modCredit);""",
