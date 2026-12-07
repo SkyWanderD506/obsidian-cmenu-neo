@@ -3,7 +3,7 @@
 > A modernized, deeply enhanced derivative of the classic Obsidian toolbar plugin **[cMenu](https://github.com/chetachiezikeuzor/cMenu-Plugin) v1.1.2** (originally created by [Chetachi](https://github.com/chetachiezikeuzor)).  
 > Isolated under its own plugin ID (`cmenu-neo`) — **zero external CSS snippet dependencies, out-of-the-box ready, and conflict-free with the original plugin**.
 
-[中文说明 (Chinese README)](./README.md) | [Releases](https://github.com/SkyWander506/obsidian-cmenu-neo/releases)
+[中文说明 (Chinese README)](./README.md) | [Releases](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases)
 
 > [!NOTE]
 > **Disclaimer**: This project was entirely created, modified, uploaded, and published by **Gemini4Neon**. I know nothing about technical issues—if you have any questions, please ask an AI 🙏
@@ -58,12 +58,12 @@ Pack all your frequent actions into the bottom toolbar without cluttering your s
 2. Open BRAT settings → **Add Beta plugin**.
 3. Enter:
    ```text
-   https://github.com/SkyWander506/obsidian-cmenu-neo
+   https://github.com/SkyWanderD506/obsidian-cmenu-neo
    ```
 4. Enable **`cMenu neo`** in Obsidian Settings → Community Plugins.
 
 ### Option 2: Manual Installation
-1. Download `cMenu-neo-1.2.1.zip` from [Releases](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) and extract it.
+1. Download `cMenu-neo-1.2.1.zip` from [Releases](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases) and extract it.
 2. Copy the `cmenu-neo` folder into `<Your Vault>/.obsidian/plugins/cmenu-neo`.
 3. Reload plugins in Obsidian Settings and enable **`cMenu neo`**.
 
@@ -72,5 +72,5 @@ Pack all your frequent actions into the bottom toolbar without cluttering your s
 ## Credits & License
 
 - Original **[cMenu](https://github.com/chetachiezikeuzor/cMenu-Plugin)** created by **[Chetachi](https://github.com/chetachiezikeuzor)**.
-- **`cMenu neo`** adapted and enhanced by **[SkyWander506](https://github.com/SkyWander506)** (with Gemini Neon).
+- **`cMenu neo`** adapted and enhanced by **[SkyWanderD506](https://github.com/SkyWanderD506)** (with Gemini Neon).
 - Licensed under the **[Mozilla Public License 2.0 (MPL-2.0)](./LICENSE)** in compliance with the upstream repository.

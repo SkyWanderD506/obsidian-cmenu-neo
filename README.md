@@ -3,7 +3,7 @@
 > 基于经典 Obsidian 底部工具栏插件 **[cMenu](https://github.com/chetachiezikeuzor/cMenu-Plugin) v1.1.2**（原作者 [Chetachi](https://github.com/chetachiezikeuzor)）深度改造与现代化适配的增强版。  
 > 已独立隔离插件 ID（`cmenu-neo`），**零外部 CSS 片段依赖、开箱即用、不与原版冲突**。
 
-[English README](./README_EN.md) | [完整使用说明](./docs/使用说明-cMenu改造版.md) | [Releases 下载](https://github.com/SkyWander506/obsidian-cmenu-neo/releases)
+[English README](./README_EN.md) | [完整使用说明](./docs/使用说明-cMenu改造版.md) | [Releases 下载](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases)
 
 > [!NOTE]
 > **叠甲声明**：此项目全程由 **Gemini4Neon** 制作、修改、上传、发布，本人对技术问题一无所知，遇到技术疑问请直接询问 AI 🙏
@@ -71,12 +71,12 @@
 2. 打开 BRAT 设置 → 点击 **Add Beta plugin**。
 3. 输入本仓库地址：
    ```text
-   https://github.com/SkyWander506/obsidian-cmenu-neo
+   https://github.com/SkyWanderD506/obsidian-cmenu-neo
    ```
 4. 点击 **Add Plugin**，随后在 Obsidian「第三方插件」中开启 **`cMenu neo`** 即可。
 
 ### 方式二：手动下载安装（30 秒搞定）
-1. 前往 [Releases 页面](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) 下载最新版的 `cMenu-neo-1.2.1.zip` 并解压。
+1. 前往 [Releases 页面](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases) 下载最新版的 `cMenu-neo-1.2.1.zip` 并解压。
 2. 将解压后的 `cmenu-neo` 文件夹复制到你的 Obsidian 库目录：
    ```text
    <你的 Obsidian 库>\.obsidian\plugins\cmenu-neo
@@ -104,5 +104,5 @@ python scripts/patch_cmenu_groups.py --plugin-dir <cmenu-neo目录>
 ## 致谢与开源协议
 
 - 原版插件 **[cMenu](https://github.com/chetachiezikeuzor/cMenu-Plugin)** 由 **[Chetachi](https://github.com/chetachiezikeuzor)** 创作。
-- **`cMenu neo`** 由 **[SkyWander506](https://github.com/SkyWander506)**（借助 Gemini Neon）在原版基础上适配与增强改造。
+- **`cMenu neo`** 由 **[SkyWanderD506](https://github.com/SkyWanderD506)**（借助 Gemini Neon）在原版基础上适配与增强改造。
 - 本项目严格遵循原仓库的 **[Mozilla Public License 2.0 (MPL-2.0)](./LICENSE)** 开源协议发布。
