@@ -63,7 +63,7 @@ Pack all your frequent actions into the bottom toolbar without cluttering your s
 4. Enable **`cMenu neo`** in Obsidian Settings → Community Plugins.
 
 ### Option 2: Manual Installation
-1. Download `cMenu-neo-1.3.0.zip` from [Releases](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) and extract it.
+1. Download `cMenu-neo-1.2.1.zip` from [Releases](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) and extract it.
 2. Copy the `cmenu-neo` folder into `<Your Vault>/.obsidian/plugins/cmenu-neo`.
 3. Reload plugins in Obsidian Settings and enable **`cMenu neo`**.
 

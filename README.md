@@ -76,7 +76,7 @@
 4. 点击 **Add Plugin**，随后在 Obsidian「第三方插件」中开启 **`cMenu neo`** 即可。
 
 ### 方式二：手动下载安装（30 秒搞定）
-1. 前往 [Releases 页面](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) 下载最新版的 `cMenu-neo-1.3.0.zip` 并解压。
+1. 前往 [Releases 页面](https://github.com/SkyWander506/obsidian-cmenu-neo/releases) 下载最新版的 `cMenu-neo-1.2.1.zip` 并解压。
 2. 将解压后的 `cmenu-neo` 文件夹复制到你的 Obsidian 库目录：
    ```text
    <你的 Obsidian 库>\.obsidian\plugins\cmenu-neo
