@@ -36,11 +36,19 @@ Pack all your frequent actions into the bottom toolbar without cluttering your s
 
 ![Real-time Status Bar Height Popover](./assets/02-statusbar-height-popover.png)
 
-- **Native Drag-and-Drop reordering**: Replaced the outdated SortableJS implementation with native drag-and-drop plus `↑`/`↓` buttons, along with full Chinese UI localization and custom highlight color presets.
+- **Multi-select Merge, Sub-item Extraction & Dissolve**: Toggle **Multi-select Merge** in Settings to check existing same-type buttons and merge them in one click — expand any group (`▸`) to pick individual sub-items into a new group (source groups left with 1 item automatically downgrade back to a single button), plus live batch show/hide, batch delete, and one-click **Dissolve Group**.
+- **Deleted History Recycle Bin (with Undo)**: Deleted top-level buttons, batch deletions, and removed group sub-items are automatically preserved in the **Recycle Bin** (deduplicated, up to 40 items) with search/type filters, missing-command/template `⚠` checks, instant Undo notice, and one-click restore back to the original position.
+- **Unified Native Drag-and-Drop Reordering**: Replaced the outdated SortableJS implementation with native `⋮⋮` drag-and-drop across both the main button list and inside merged groups, along with full Chinese UI localization and custom highlight color presets.
 
 | Basic Settings, Highlight Palette, Template Folder & `+ Add Button` | Native Drag-and-Drop Reordering |
 | :---: | :---: |
 | ![Basic Settings](./assets/04-settings-basic.jpg) | ![Drag Reorder](./assets/07-settings-drag-reorder.jpg) |
+
+| Multi-select Merge & Sub-item Extraction | Deleted History Recycle Bin |
+| :---: | :---: |
+| ![Multi-select Merge & Sub-item Extraction](./assets/10-multi-select-merge.jpg) | ![Deleted History Recycle Bin](./assets/11-deleted-history-bin.jpg) |
+
+![In-group Drag Reordering & One-click Dissolve](./assets/12-group-drag-dissolve.jpg)
 
 ### 3. Built-in Enhancements (Ready Out of the Box)
 - **Built-in "Branch & Compare" Group (zero external CSS required)**: 5 custom callout styles (`[!mind]`, `[!branch]`, `[!fork]`, `[!brace]`, `[!compare]`) with multi-level horizontal cascading expansion and custom SVG icons.
@@ -63,7 +71,7 @@ Pack all your frequent actions into the bottom toolbar without cluttering your s
 4. Enable **`cMenu neo`** in Obsidian Settings → Community Plugins.
 
 ### Option 2: Manual Installation
-1. Download `cMenu-neo-1.2.1.zip` from [Releases](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases) and extract it.
+1. Download `cMenu-neo-1.2.2.zip` from [Releases](https://github.com/SkyWanderD506/obsidian-cmenu-neo/releases) and extract it.
 2. Copy the `cmenu-neo` folder into `<Your Vault>/.obsidian/plugins/cmenu-neo`.
 3. Reload plugins in Obsidian Settings and enable **`cMenu neo`**.
 

@@ -1133,6 +1133,42 @@ CMENU SUPPORT
   gap: 6px;
 }
 
+.cMenuInlineRow .cMenuColGrip,
+.cMenuInlineRowHeader .cMenuColGrip {
+  width: 18px;
+  flex: 0 0 18px;
+}
+
+.cMenuInlineDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 24px;
+  flex: 0 0 18px;
+  color: var(--text-faint);
+  cursor: grab;
+}
+
+.cMenuInlineDragHandle:hover {
+  color: var(--text-normal);
+}
+
+.cMenuInlineRow.is-dragging,
+.cMenuInlineSlotCard.is-dragging {
+  opacity: 0.45;
+}
+
+.cMenuInlineRow.cMenu-drop-before,
+.cMenuInlineSlotCard.cMenu-drop-before {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+
+.cMenuInlineRow.cMenu-drop-after,
+.cMenuInlineSlotCard.cMenu-drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
+
 .cMenuInlineRow .cMenuColGlyph,
 .cMenuInlineRowHeader .cMenuColGlyph {
   width: 68px;
@@ -1222,5 +1258,347 @@ CMENU SUPPORT
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Multi-select merge toolbar & expandable sub-items */
+.cMenuMultiToggleBtn.is-active {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+}
+
+.cMenuMultiBar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--interactive-accent);
+  background: var(--background-secondary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.cMenuMultiBarInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-normal);
+  font-weight: 500;
+}
+
+.cMenuMultiBarTag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+
+.cMenuMultiBarHint {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.cMenuMultiBarActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cMenuMultiBarActions button {
+  font-size: 12px !important;
+  padding: 4px 10px !important;
+  height: 28px !important;
+}
+
+.cMenuMultiBarActions button.cMenuDangerBtn:not(:disabled) {
+  color: var(--text-error);
+  border-color: var(--text-error);
+}
+
+.cMenuMultiCheckbox {
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 2px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  accent-color: var(--interactive-accent);
+}
+
+.cMenuMultiCheckbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.cMenuExpandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 !important;
+  margin-right: 4px;
+  border-radius: 4px;
+  font-size: 11px !important;
+  color: var(--text-muted);
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.cMenuExpandBtn:hover {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal);
+}
+
+.cMenuCommandItem.is-multi-mode {
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.cMenuCommandItem.is-multi-selected {
+  border-color: var(--interactive-accent) !important;
+  background: var(--background-secondary-alt, var(--background-secondary)) !important;
+}
+
+.cMenuCommandItem.is-merge-disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.cMenuSubPickerList {
+  margin: -4px 0 8px 30px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--interactive-accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--background-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cMenuSubPickerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.cMenuSubPickerRow:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cMenuSubPickerRow.is-selected {
+  background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+
+.cMenuSubPickerRow.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cMenuSubPickerRow .cMenuRowIconPreview {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  margin-right: 0;
+}
+
+.cMenuSubPickerName {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-normal);
+}
+
+.cMenuSubPickerMeta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cMenuDissolveBtn {
+  color: var(--text-warning) !important;
+}
+
+/* Deleted History Modal */
+.cMenuHistoryModal {
+  max-width: 660px;
+}
+
+.cMenuHistoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cMenuHistoryHeader h2 {
+  margin: 0;
+}
+
+.cMenuHistoryClearBtn.is-danger {
+  background: var(--text-error) !important;
+  color: #fff !important;
+}
+
+.cMenuHistoryHint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.cMenuHistoryToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cMenuHistorySearch {
+  width: 100%;
+  font-size: 13px;
+}
+
+.cMenuHistoryFilterSeg {
+  align-self: flex-start;
+}
+
+.cMenuHistoryList {
+  max-height: 52vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.cMenuHistoryEmpty {
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 8px;
+}
+
+.cMenuHistoryRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cMenuHistoryInfo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cMenuHistoryTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cMenuHistoryBadge {
+  font-size: 11px;
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.cMenuHistoryName {
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.cMenuHistoryFromGroup {
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.cMenuHistoryMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cMenuHistorySummary {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cMenuHistoryTime {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.cMenuHistoryWarn {
+  font-size: 11.5px;
+  color: var(--text-warning);
+}
+
+.cMenuHistoryDupHint {
+  font-size: 11.5px;
+  color: var(--text-accent);
+}
+
+.cMenuHistoryAct {
+  flex: 0 0 auto;
+}
+
+.cMenuHistoryRestoreBtn {
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  height: 28px !important;
+}
+
+.cMenuUndoNoticeWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cMenuNoticeUndoBtn {
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+  height: 24px !important;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
