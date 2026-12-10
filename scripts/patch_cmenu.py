@@ -624,12 +624,556 @@ class GroupCommandPicker extends obsidian.FuzzySuggestModal {
     }
 }
 
+const DELETED_HISTORY_LIMIT = 40;
+
+function cloneButtonItem(item) {
+    try {
+        return JSON.parse(JSON.stringify(item));
+    } catch (e) {
+        return Object.assign({}, item);
+    }
+}
+
+function getItemMergeCategory(item) {
+    if (!item || typeof item !== "object") return null;
+    if (item.type === "template-branch") {
+        const mode = getBranchMode(item);
+        if (mode === "folder") return null;
+        if (mode === "single") {
+            return item.sourceType === "file" ? "template" : "symbol";
+        }
+        const subs = Array.isArray(item.subItems) ? item.subItems : [];
+        if (subs.length > 0 && subs.every((s) => s && s.sourceType === "file")) {
+            return "template";
+        }
+        return "symbol";
+    }
+    return "command";
+}
+
+function getMergeCategoryLabel(cat) {
+    if (cat === "command") return "命令";
+    if (cat === "symbol") return "符号";
+    if (cat === "template") return "模板";
+    return "未知";
+}
+
+function isStaticMergeGroup(item) {
+    if (!item || typeof item !== "object") return false;
+    if (item.type === "command-group") return true;
+    if (item.type === "template-branch" && getBranchMode(item) === "group") return true;
+    return false;
+}
+
+function getStaticSubItems(item) {
+    if (!item || typeof item !== "object") return [];
+    if (item.type === "command-group") {
+        return Array.isArray(item.subCommands) ? item.subCommands : [];
+    }
+    if (item.type === "template-branch" && getBranchMode(item) === "group") {
+        return Array.isArray(item.subItems) ? item.subItems : [];
+    }
+    return [];
+}
+
+function getItemTypeBadge(item) {
+    if (!item) return "";
+    if (item.type === "command-group") return "[按钮合并·命令]";
+    if (item.type === "template-branch") {
+        const bMode = getBranchMode(item);
+        if (bMode === "single") {
+            return item.sourceType === "file" ? "[单按钮·模板]" : "[单按钮·符号]";
+        }
+        if (bMode === "folder") return "[按钮合并·模板目录]";
+        const subs = Array.isArray(item.subItems) ? item.subItems : [];
+        const allFiles = subs.length > 0 && subs.every((s) => s && s.sourceType === "file");
+        return allFiles ? "[按钮合并·模板]" : "[按钮合并·符号]";
+    }
+    return "[单按钮·命令]";
+}
+
+function getItemSummaryText(item) {
+    if (!item) return "";
+    if (item.type === "command-group") {
+        const subs = Array.isArray(item.subCommands) ? item.subCommands : [];
+        return `悬停子栏 (${subs.length} 个): ${subs.map((s) => s.name || s.id).join(" / ") || "空"}`;
+    }
+    if (item.type === "template-branch") {
+        const bMode = getBranchMode(item);
+        if (bMode === "single") {
+            return item.sourceType === "file"
+                ? `直插文件: ${item.filePath || "未指定"}`
+                : `直接插入: ${String(item.content || "").replace(/\n/g, "↵").slice(0, 32) || "(空)"}`;
+        }
+        if (bMode === "group") {
+            const subs = Array.isArray(item.subItems) ? item.subItems : [];
+            return `悬停子栏 (${subs.length} 项): ${subs.map((s) => s.name || s.icon).join(" / ") || "空"}`;
+        }
+        return `文件夹: ${item.folderPath || "/"}`;
+    }
+    return `命令 ID: ${item.id || "未指定"}`;
+}
+
+function subItemToSingleButton(groupItem, sub) {
+    if (!sub) return null;
+    if (groupItem && groupItem.type === "command-group") {
+        return {
+            id: sub.id,
+            name: (sub.name || "").trim() || sub.id,
+            icon: (sub.icon || "").trim() || "command",
+            enabled: true,
+        };
+    }
+    const uid = `cmenu-branch:${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (sub.sourceType === "file") {
+        const fp = normalizeVaultPath(sub.filePath || "");
+        const base = fp ? fp.split("/").pop().replace(/\.md$/i, "") : "模板";
+        return {
+            id: uid,
+            type: "template-branch",
+            branchMode: "single",
+            sourceType: "file",
+            name: (sub.name || "").trim() || base,
+            icon: (sub.icon || "").trim() || "file-text",
+            filePath: fp,
+            content: "",
+            enabled: true,
+        };
+    }
+    const rawContent = sub.content ?? "";
+    const glyph = (sub.icon || "").trim() || String(rawContent).trim().slice(0, 2) || "sparkles";
+    return {
+        id: uid,
+        type: "template-branch",
+        branchMode: "single",
+        sourceType: "inline",
+        name: (sub.name || "").trim() || glyph || "快捷符号",
+        icon: glyph,
+        content: rawContent,
+        filePath: "",
+        enabled: true,
+    };
+}
+
+function singleButtonToSubItem(item) {
+    if (!item) return null;
+    const cat = getItemMergeCategory(item);
+    if (cat === "command") {
+        return {
+            id: item.id,
+            name: (item.name || "").trim() || item.id,
+            icon: (item.icon || "").trim() || "command",
+        };
+    }
+    const subId = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (cat === "template") {
+        const fp = normalizeVaultPath(item.filePath || "");
+        const base = fp ? fp.split("/").pop().replace(/\.md$/i, "") : "模板";
+        return {
+            id: subId,
+            name: (item.name || "").trim() || base,
+            icon: (item.icon || "").trim() || base.slice(0, 4) || "file-text",
+            sourceType: "file",
+            content: "",
+            filePath: fp,
+        };
+    }
+    const rawContent = item.content ?? "";
+    const glyph = (item.icon || "").trim() || String(rawContent).trim().slice(0, 2) || "sparkles";
+    return {
+        id: subId,
+        name: (item.name || "").trim() || glyph || "符号",
+        icon: glyph,
+        sourceType: "inline",
+        content: rawContent,
+        filePath: "",
+    };
+}
+
+function getItemFingerprint(item) {
+    if (!item || typeof item !== "object") return "";
+    if (item.type === "command-group") {
+        const subs = Array.isArray(item.subCommands) ? item.subCommands : [];
+        if (subs.length === 0) return `cmdgrp-id:${item.id || item.name || ""}`;
+        return `cmdgrp:${subs.map((s) => s.id || "").join("|")}`;
+    }
+    if (item.type === "template-branch") {
+        const bMode = getBranchMode(item);
+        if (bMode === "single") {
+            return item.sourceType === "file"
+                ? `tpl:${normalizeVaultPath(item.filePath || "")}`
+                : `sym:${String(item.content ?? "")}`;
+        }
+        if (bMode === "folder") {
+            return `dir:${normalizeVaultPath(item.folderPath || "")}`;
+        }
+        const subs = Array.isArray(item.subItems) ? item.subItems : [];
+        if (subs.length === 0) return `brgrp-id:${item.id || item.name || ""}`;
+        return `brgrp:${subs.map((s) => (s.sourceType === "file" ? `f:${normalizeVaultPath(s.filePath || "")}` : `i:${String(s.content ?? "")}`)).join("|")}`;
+    }
+    return `cmd:${item.id || ""}`;
+}
+
+function checkItemAvailability(app, item) {
+    if (!app || !item) return { ok: true, warnText: "" };
+    const allCmds = (app.commands && app.commands.commands) ? app.commands.commands : null;
+    if (item.type === "command-group") {
+        if (!allCmds) return { ok: true, warnText: "" };
+        const subs = Array.isArray(item.subCommands) ? item.subCommands : [];
+        const missing = subs.filter((s) => s && s.id && !allCmds[s.id]);
+        if (missing.length > 0) {
+            return {
+                ok: false,
+                warnText: `其中 ${missing.length} 个命令当前不可用（对应插件可能已禁用或卸载）`,
+            };
+        }
+        return { ok: true, warnText: "" };
+    }
+    if (item.type === "template-branch") {
+        const bMode = getBranchMode(item);
+        if (bMode === "single" && item.sourceType === "file") {
+            const fp = normalizeVaultPath(item.filePath || "");
+            const f = fp ? app.vault.getAbstractFileByPath(fp) : null;
+            if (!f || !(f instanceof obsidian.TFile)) {
+                return { ok: false, warnText: `模板文件已丢失：${fp || "(未指定)"}` };
+            }
+        } else if (bMode === "group") {
+            const subs = Array.isArray(item.subItems) ? item.subItems : [];
+            const missingFiles = subs.filter((s) => {
+                if (!s || s.sourceType !== "file") return false;
+                const fp = normalizeVaultPath(s.filePath || "");
+                const f = fp ? app.vault.getAbstractFileByPath(fp) : null;
+                return !f || !(f instanceof obsidian.TFile);
+            });
+            if (missingFiles.length > 0) {
+                return { ok: false, warnText: `其中 ${missingFiles.length} 个模板文件已丢失` };
+            }
+        } else if (bMode === "folder") {
+            const dir = normalizeVaultPath(item.folderPath || "");
+            if (dir) {
+                const f = app.vault.getAbstractFileByPath(dir);
+                if (!f || !(f instanceof obsidian.TFolder)) {
+                    return { ok: false, warnText: `模板文件夹已不存在：${dir}` };
+                }
+            }
+        }
+        return { ok: true, warnText: "" };
+    }
+    if (allCmds && item.id && !allCmds[item.id]) {
+        return { ok: false, warnText: "命令当前不可用（对应插件可能已禁用或卸载）" };
+    }
+    return { ok: true, warnText: "" };
+}
+
+function formatRelativeDeletedTime(ts) {
+    const num = Number(ts || 0);
+    if (!num) return "";
+    const diff = Date.now() - num;
+    if (diff < 60 * 1000) return "刚刚";
+    if (diff < 60 * 60 * 1000) return `${Math.floor(diff / 60000)} 分钟前`;
+    if (diff < 24 * 60 * 60 * 1000) return `${Math.floor(diff / 3600000)} 小时前`;
+    const d = new Date(num);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function recordDeletedToHistory(plugin, item, lastIndex, meta) {
+    if (!plugin || !plugin.settings || !item) return null;
+    if (!Array.isArray(plugin.settings.deletedHistory)) {
+        plugin.settings.deletedHistory = [];
+    }
+    const snapshot = cloneButtonItem(item);
+    const fp = getItemFingerprint(snapshot);
+    plugin.settings.deletedHistory = plugin.settings.deletedHistory.filter(
+        (h) => !(h && h.item && getItemFingerprint(h.item) === fp)
+    );
+    const entry = {
+        historyId: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        deletedAt: Date.now(),
+        lastIndex: typeof lastIndex === "number" && lastIndex >= 0 ? lastIndex : -1,
+        fromGroupName: meta && meta.fromGroupName ? String(meta.fromGroupName) : "",
+        item: snapshot,
+    };
+    plugin.settings.deletedHistory.unshift(entry);
+    if (plugin.settings.deletedHistory.length > DELETED_HISTORY_LIMIT) {
+        plugin.settings.deletedHistory.length = DELETED_HISTORY_LIMIT;
+    }
+    return entry;
+}
+
+function showUndoDeleteNotice(messageText, onUndo) {
+    const frag = document.createDocumentFragment();
+    const wrap = document.createElement("div");
+    wrap.className = "cMenuUndoNoticeWrap";
+    const msg = document.createElement("span");
+    msg.textContent = messageText;
+    wrap.appendChild(msg);
+    let notice = null;
+    if (typeof onUndo === "function") {
+        let undone = false;
+        const btn = document.createElement("button");
+        btn.className = "cMenuNoticeUndoBtn";
+        btn.textContent = "撤销";
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (undone) return;
+            undone = true;
+            btn.disabled = true;
+            Promise.resolve(onUndo()).finally(() => {
+                if (notice && typeof notice.hide === "function") {
+                    notice.hide();
+                }
+            });
+        });
+        wrap.appendChild(btn);
+    }
+    frag.appendChild(wrap);
+    notice = new obsidian.Notice(frag, 6000);
+    return notice;
+}
+
+class DeletedHistoryModal extends obsidian.Modal {
+    constructor(app, plugin, onChanged) {
+        super(app);
+        this.plugin = plugin;
+        this.onChanged = onChanged;
+        this.searchQuery = "";
+        this.typeFilter = "all";
+        this.confirmClearPending = false;
+        this.confirmClearTimer = null;
+        this.dupWarnedId = null;
+    }
+
+    onOpen() {
+        this.render();
+    }
+
+    onClose() {
+        if (this.confirmClearTimer) {
+            clearTimeout(this.confirmClearTimer);
+            this.confirmClearTimer = null;
+        }
+        this.contentEl.empty();
+    }
+
+    matchesFilter(entry) {
+        if (!entry || !entry.item) return false;
+        const item = entry.item;
+        const isGrp = item.type === "command-group" || (item.type === "template-branch" && (getBranchMode(item) === "group" || getBranchMode(item) === "folder"));
+        const cat = getItemMergeCategory(item);
+        if (this.typeFilter === "group") {
+            if (!isGrp) return false;
+        } else if (this.typeFilter === "command") {
+            if (cat !== "command") return false;
+        } else if (this.typeFilter === "symbol") {
+            if (cat !== "symbol") return false;
+        } else if (this.typeFilter === "template") {
+            if (!(cat === "template" || (item.type === "template-branch" && getBranchMode(item) === "folder"))) return false;
+        }
+        const q = (this.searchQuery || "").trim().toLowerCase();
+        if (!q) return true;
+        const hay = [
+            item.name || "",
+            item.id || "",
+            item.content || "",
+            item.filePath || "",
+            item.folderPath || "",
+            getItemTypeBadge(item),
+            getItemSummaryText(item),
+            entry.fromGroupName || "",
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+    }
+
+    render() {
+        const { contentEl } = this;
+        contentEl.empty();
+        contentEl.addClass("cMenuTemplateModal");
+        contentEl.addClass("cMenuHistoryModal");
+
+        const header = contentEl.createDiv({ cls: "cMenuHistoryHeader" });
+        header.createEl("h2", { text: "历史回收站" });
+        const history = Array.isArray(this.plugin.settings.deletedHistory)
+            ? this.plugin.settings.deletedHistory
+            : [];
+
+        const clearBtn = header.createEl("button", {
+            text: this.confirmClearPending ? "确认清空？" : "清空",
+            cls: "cMenuHistoryClearBtn" + (this.confirmClearPending ? " is-danger" : ""),
+        });
+        clearBtn.disabled = history.length === 0;
+        clearBtn.addEventListener("click", async () => {
+            if (history.length === 0) return;
+            if (!this.confirmClearPending) {
+                this.confirmClearPending = true;
+                if (this.confirmClearTimer) clearTimeout(this.confirmClearTimer);
+                this.confirmClearTimer = setTimeout(() => {
+                    this.confirmClearPending = false;
+                    this.confirmClearTimer = null;
+                    if (this.contentEl && this.contentEl.isConnected) this.render();
+                }, 3500);
+                this.render();
+                return;
+            }
+            if (this.confirmClearTimer) {
+                clearTimeout(this.confirmClearTimer);
+                this.confirmClearTimer = null;
+            }
+            this.confirmClearPending = false;
+            this.plugin.settings.deletedHistory = [];
+            await this.plugin.saveSettings();
+            new obsidian.Notice("已清空历史回收站");
+            if (typeof this.onChanged === "function") this.onChanged();
+            this.render();
+        });
+
+        contentEl.createDiv({
+            cls: "cMenuHistoryHint",
+            text: `保留最近 ${DELETED_HISTORY_LIMIT} 条已删除按钮；点击「恢复」将启用并尽量放回原位置，同时自动移出回收站。`,
+        });
+
+        const toolbar = contentEl.createDiv({ cls: "cMenuHistoryToolbar" });
+        const searchIn = toolbar.createEl("input", {
+            type: "text",
+            cls: "cMenuHistorySearch",
+            attr: { placeholder: "搜索按钮名称、命令 ID、符号或模板路径..." },
+        });
+        searchIn.value = this.searchQuery;
+        searchIn.addEventListener("input", () => {
+            this.searchQuery = searchIn.value;
+            this.renderList(listEl);
+        });
+
+        const filterSeg = toolbar.createDiv({ cls: "cMenuModeSeg cMenuHistoryFilterSeg" });
+        [
+            { key: "all", label: "全部" },
+            { key: "command", label: "命令" },
+            { key: "symbol", label: "符号" },
+            { key: "template", label: "模板" },
+            { key: "group", label: "合并组" },
+        ].forEach((f) => {
+            const fb = filterSeg.createEl("button", {
+                text: f.label,
+                cls: "cMenuModeSegBtn" + (this.typeFilter === f.key ? " is-active" : ""),
+            });
+            fb.addEventListener("click", () => {
+                if (this.typeFilter === f.key) return;
+                this.typeFilter = f.key;
+                this.render();
+            });
+        });
+
+        const listEl = contentEl.createDiv({ cls: "cMenuHistoryList" });
+        this.renderList(listEl);
+    }
+
+    renderList(listEl) {
+        listEl.empty();
+        const history = Array.isArray(this.plugin.settings.deletedHistory)
+            ? this.plugin.settings.deletedHistory
+            : [];
+        const filtered = history.filter((entry) => this.matchesFilter(entry));
+        if (filtered.length === 0) {
+            listEl.createDiv({
+                cls: "cMenuHistoryEmpty",
+                text: history.length === 0 ? "回收站为空，删除按钮后会自动保留在这里。" : "没有匹配的已删除按钮。",
+            });
+            return;
+        }
+
+        const currentFps = new Map();
+        (this.plugin.settings.menuCommands || []).forEach((c) => {
+            currentFps.set(getItemFingerprint(c), c);
+        });
+
+        filtered.forEach((entry) => {
+            const item = entry.item;
+            const row = listEl.createDiv({ cls: "cMenuHistoryRow" });
+
+            const iconBox = row.createSpan({ cls: "cMenuRowIconPreview" });
+            const isBranch = item.type === "template-branch";
+            const isGroup = item.type === "command-group";
+            const bMode = isBranch ? getBranchMode(item) : null;
+            applyButtonDisplay(
+                iconBox,
+                item.icon,
+                isBranch ? (bMode === "single" ? "sparkles" : "git-branch") : isGroup ? "layers" : "command"
+            );
+
+            const info = row.createDiv({ cls: "cMenuHistoryInfo" });
+            const titleLine = info.createDiv({ cls: "cMenuHistoryTitle" });
+            titleLine.createSpan({ cls: "cMenuHistoryBadge", text: getItemTypeBadge(item) });
+            titleLine.createSpan({ cls: "cMenuHistoryName", text: item.name || item.id || "未命名按钮" });
+            if (entry.fromGroupName) {
+                titleLine.createSpan({ cls: "cMenuHistoryFromGroup", text: `原属：${entry.fromGroupName}` });
+            }
+
+            const metaLine = info.createDiv({ cls: "cMenuHistoryMeta" });
+            metaLine.createSpan({ cls: "cMenuHistorySummary", text: getItemSummaryText(item) });
+            const timeText = formatRelativeDeletedTime(entry.deletedAt);
+            if (timeText) {
+                metaLine.createSpan({ cls: "cMenuHistoryTime", text: timeText });
+            }
+
+            const avail = checkItemAvailability(this.app, item);
+            if (!avail.ok) {
+                info.createDiv({
+                    cls: "cMenuHistoryWarn",
+                    text: `⚠ ${avail.warnText}`,
+                });
+            }
+
+            const dupItem = currentFps.get(getItemFingerprint(item));
+            if (dupItem) {
+                info.createDiv({
+                    cls: "cMenuHistoryDupHint",
+                    text: `当前列表已存在相同按钮「${dupItem.name || dupItem.id}」${dupItem.enabled === false ? "（已隐藏）" : ""}`,
+                });
+            }
+
+            const actBox = row.createDiv({ cls: "cMenuHistoryAct" });
+            const restoreBtn = actBox.createEl("button", {
+                text: this.dupWarnedId === entry.historyId ? "仍要恢复" : "恢复",
+                cls: "mod-cta cMenuHistoryRestoreBtn",
+            });
+            restoreBtn.addEventListener("click", async () => {
+                if (dupItem && this.dupWarnedId !== entry.historyId) {
+                    this.dupWarnedId = entry.historyId;
+                    new obsidian.Notice(`列表已存在相同按钮「${dupItem.name || dupItem.id}」，再次点击「仍要恢复」将追加恢复`);
+                    this.renderList(listEl);
+                    return;
+                }
+                this.dupWarnedId = null;
+                const restored = cloneButtonItem(item);
+                restored.enabled = true;
+                const list = this.plugin.settings.menuCommands;
+                if (typeof entry.lastIndex === "number" && entry.lastIndex >= 0 && entry.lastIndex <= list.length) {
+                    list.splice(entry.lastIndex, 0, restored);
+                } else {
+                    list.push(restored);
+                }
+                this.plugin.settings.deletedHistory = (this.plugin.settings.deletedHistory || []).filter(
+                    (h) => h.historyId !== entry.historyId
+                );
+                await this.plugin.saveSettings();
+                new obsidian.Notice(`已恢复按钮「${restored.name || restored.id}」`);
+                if (typeof this.onChanged === "function") this.onChanged();
+                this.render();
+            });
+        });
+    }
+}
+
 class UnifiedButtonModal extends obsidian.Modal {
-    constructor(app, plugin, existingItem, onSave) {
+    constructor(app, plugin, existingItem, onSave, options) {
         super(app);
         this.plugin = plugin;
         this.existingItem = existingItem;
         this.onSave = onSave;
+        this.options = options || {};
+        this.prefillDraft = this.options.prefillDraft || null;
+        this._removedSubsInSession = [];
+        this._origSubKeySet = new Set();
 
         const rootPath = getTemplateRootFolder(plugin);
         const isBranch = !!(existingItem && existingItem.type === "template-branch");
@@ -641,10 +1185,30 @@ class UnifiedButtonModal extends obsidian.Modal {
         const origSubs = isBranch && Array.isArray(existingItem.subItems) ? existingItem.subItems : [];
         const allSubsAreFiles = origSubs.length > 0 && origSubs.every((s) => s.sourceType === "file");
 
+        // Record original sub keys so only genuinely pre-existing deleted subs go to history
+        if (isCmdGroup && Array.isArray(existingItem.subCommands)) {
+            existingItem.subCommands.forEach((s) => {
+                if (s && s.id) this._origSubKeySet.add(`cmd:${s.id}`);
+            });
+        } else if (isBranch && origMode === "group") {
+            origSubs.forEach((s) => {
+                if (!s) return;
+                if (s.id) this._origSubKeySet.add(`id:${s.id}`);
+                if (s.sourceType === "file" && s.filePath) {
+                    this._origSubKeySet.add(`file:${normalizeVaultPath(s.filePath)}`);
+                } else if (s.content) {
+                    this._origSubKeySet.add(`sym:${s.content}`);
+                }
+            });
+        }
+
         // 2x3 top axes:
         // 1) uiTab: "single" (单按钮) | "merge" (按钮合并)
         // 2) contentType: "command" (命令) | "symbol" (符号) | "template" (模板 .md)
-        if (!existingItem) {
+        if (this.prefillDraft) {
+            this.uiTab = "merge";
+            this.contentType = this.prefillDraft.contentType || "command";
+        } else if (!existingItem) {
             this.uiTab = "single";
             this.contentType = "command";
         } else if (isCmdGroup) {
@@ -662,8 +1226,12 @@ class UnifiedButtonModal extends obsidian.Modal {
             }
         }
 
-        this.name = existingItem ? (existingItem.name || "") : "";
-        this.icon = existingItem ? (existingItem.icon || "") : "";
+        this.name = this.prefillDraft
+            ? (this.prefillDraft.name || "")
+            : (existingItem ? (existingItem.name || "") : "");
+        this.icon = this.prefillDraft
+            ? (this.prefillDraft.icon || "")
+            : (existingItem ? (existingItem.icon || "") : "");
         this.content = isBranch ? (existingItem.content ?? "") : "";
         this.lastAutoName = this.name;
         this.lastAutoIcon = this.icon;
@@ -673,9 +1241,11 @@ class UnifiedButtonModal extends obsidian.Modal {
         this.commandOrigName = isPlainCmd ? (existingItem.name || existingItem.id || "") : "";
 
         // Merge-command state
-        this.subCommands = isCmdGroup && Array.isArray(existingItem.subCommands)
-            ? existingItem.subCommands.map((s) => Object.assign({}, s))
-            : [];
+        this.subCommands = (this.prefillDraft && Array.isArray(this.prefillDraft.subCommands))
+            ? this.prefillDraft.subCommands.map((s) => Object.assign({}, s))
+            : (isCmdGroup && Array.isArray(existingItem.subCommands)
+                ? existingItem.subCommands.map((s) => Object.assign({}, s))
+                : []);
         this.pulledFromMainIds = [];
         this.ejectedToMain = [];
 
@@ -687,14 +1257,21 @@ class UnifiedButtonModal extends obsidian.Modal {
         this.newDocBody = "";
 
         // Merge-symbol state: direct multi-input rows (>= 2)
-        const inlineRows = origSubs
-            .filter((s) => (s.sourceType || "inline") !== "file")
-            .map((s) => ({
+        const inlineRows = (this.prefillDraft && Array.isArray(this.prefillDraft.mergeSymRows))
+            ? this.prefillDraft.mergeSymRows.map((s) => ({
                 id: s.id || `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 name: s.name || "",
                 icon: s.icon || "",
                 content: s.content ?? "",
-            }));
+            }))
+            : origSubs
+                .filter((s) => (s.sourceType || "inline") !== "file")
+                .map((s) => ({
+                    id: s.id || `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    name: s.name || "",
+                    icon: s.icon || "",
+                    content: s.content ?? "",
+                }));
         while (inlineRows.length < 2) {
             inlineRows.push({
                 id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -706,22 +1283,33 @@ class UnifiedButtonModal extends obsidian.Modal {
         this.mergeSymRows = inlineRows;
 
         // Merge-template state: "folder" (选文件夹) | "manual" (手动选多个文档)
-        this.mergeTplSource = (isBranch && origMode === "group" && allSubsAreFiles) ? "manual" : "folder";
+        this.mergeTplSource = (this.prefillDraft && this.prefillDraft.contentType === "template")
+            ? "manual"
+            : ((isBranch && origMode === "group" && allSubsAreFiles) ? "manual" : "folder");
         this.folderPath = (isBranch && origMode === "folder")
             ? normalizeVaultPath(existingItem.folderPath ?? rootPath)
             : rootPath;
         this.maxItems = isBranch ? Number(existingItem.maxItems || 0) : 0;
 
-        const fileRows = origSubs
-            .filter((s) => s.sourceType === "file")
-            .map((s) => ({
+        const fileRows = (this.prefillDraft && Array.isArray(this.prefillDraft.mergeTplRows))
+            ? this.prefillDraft.mergeTplRows.map((s) => ({
                 id: s.id || `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 name: s.name || "",
                 icon: s.icon || "",
-                templateSelection: s.filePath ? `file:${normalizeVaultPath(s.filePath)}` : "",
+                templateSelection: s.filePath ? `file:${normalizeVaultPath(s.filePath)}` : (s.templateSelection || ""),
                 newDocName: "",
                 newDocBody: "",
-            }));
+            }))
+            : origSubs
+                .filter((s) => s.sourceType === "file")
+                .map((s) => ({
+                    id: s.id || `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    name: s.name || "",
+                    icon: s.icon || "",
+                    templateSelection: s.filePath ? `file:${normalizeVaultPath(s.filePath)}` : "",
+                    newDocName: "",
+                    newDocBody: "",
+                }));
         while (fileRows.length < 2) {
             fileRows.push({
                 id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -733,6 +1321,142 @@ class UnifiedButtonModal extends obsidian.Modal {
             });
         }
         this.mergeTplRows = fileRows;
+    }
+
+    _trackRemovedSubIfOriginal(kind, subObj) {
+        if (!this.existingItem || !isStaticMergeGroup(this.existingItem) || !subObj) return;
+        let isOrig = false;
+        if (kind === "command") {
+            isOrig = !!(subObj.id && this._origSubKeySet.has(`cmd:${subObj.id}`));
+        } else if (kind === "symbol") {
+            isOrig = !!(
+                (subObj.id && this._origSubKeySet.has(`id:${subObj.id}`)) ||
+                (subObj.content && this._origSubKeySet.has(`sym:${subObj.content}`))
+            );
+            if (!subObj.content) isOrig = false;
+        } else if (kind === "template") {
+            const fp = subObj.templateSelection && subObj.templateSelection.startsWith("file:")
+                ? normalizeVaultPath(subObj.templateSelection.slice(5))
+                : normalizeVaultPath(subObj.filePath || "");
+            isOrig = !!(
+                (subObj.id && this._origSubKeySet.has(`id:${subObj.id}`)) ||
+                (fp && this._origSubKeySet.has(`file:${fp}`))
+            );
+            if (!fp) isOrig = false;
+            if (isOrig) {
+                subObj = {
+                    id: subObj.id,
+                    name: subObj.name,
+                    icon: subObj.icon,
+                    sourceType: "file",
+                    filePath: fp,
+                    content: "",
+                };
+            }
+        }
+        if (isOrig) {
+            this._removedSubsInSession.push({ kind, sub: cloneButtonItem(subObj) });
+        }
+    }
+
+    _flushRemovedSubsToHistory(finalSubs) {
+        if (!this.existingItem || !isStaticMergeGroup(this.existingItem)) return;
+        if (!this._removedSubsInSession || this._removedSubsInSession.length === 0) return;
+        const keptSet = new Set();
+        (finalSubs || []).forEach((s) => {
+            if (!s) return;
+            if (this.existingItem.type === "command-group") {
+                if (s.id) keptSet.add(`cmd:${s.id}`);
+            } else if (s.sourceType === "file") {
+                if (s.filePath) keptSet.add(`file:${normalizeVaultPath(s.filePath)}`);
+            } else if (s.content) {
+                keptSet.add(`sym:${s.content}`);
+            }
+        });
+        const list = this.plugin.settings.menuCommands || [];
+        const origIdx = list.indexOf(this.existingItem);
+        const groupName = this.existingItem.name || "合并组";
+        this._removedSubsInSession.forEach(({ kind, sub }) => {
+            if (kind === "command" && sub.id && keptSet.has(`cmd:${sub.id}`)) return;
+            if (kind === "symbol" && sub.content && keptSet.has(`sym:${sub.content}`)) return;
+            if (kind === "template" && sub.filePath && keptSet.has(`file:${normalizeVaultPath(sub.filePath)}`)) return;
+            const singleBtn = subItemToSingleButton(this.existingItem, sub);
+            if (singleBtn) {
+                recordDeletedToHistory(this.plugin, singleBtn, origIdx, { fromGroupName: groupName });
+            }
+        });
+        this._removedSubsInSession = [];
+    }
+
+    _bindInlineDragReorder(containerEl, dragEl, handleParentEl, itemSelector, arr, idx, stateRef) {
+        const grip = document.createElement("span");
+        grip.className = "cMenuInlineDragHandle";
+        grip.setAttribute("aria-label", "拖动调整子项顺序");
+        obsidian.setIcon(grip, "grip-vertical");
+        handleParentEl.insertBefore(grip, handleParentEl.firstChild);
+
+        const clearMarkers = () => {
+            containerEl.querySelectorAll(itemSelector).forEach((el) => {
+                el.removeClass("is-dragging");
+                el.removeClass("cMenu-drop-before");
+                el.removeClass("cMenu-drop-after");
+            });
+        };
+
+        dragEl.setAttribute("draggable", "true");
+        dragEl.addEventListener("mousedown", (e) => {
+            const t = e.target;
+            if (t && typeof t.closest === "function" && t.closest("input, textarea, select, button")) {
+                dragEl.setAttribute("draggable", "false");
+            } else {
+                dragEl.setAttribute("draggable", "true");
+            }
+        });
+        dragEl.addEventListener("mouseup", () => {
+            dragEl.setAttribute("draggable", "true");
+        });
+        dragEl.addEventListener("dragstart", (e) => {
+            stateRef.srcIdx = idx;
+            dragEl.addClass("is-dragging");
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(idx));
+            }
+        });
+        dragEl.addEventListener("dragover", (e) => {
+            if (stateRef.srcIdx === -1 || stateRef.srcIdx === idx) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+            const rect = dragEl.getBoundingClientRect();
+            const isUpper = (e.clientY - rect.top) < rect.height / 2;
+            dragEl.toggleClass("cMenu-drop-before", isUpper);
+            dragEl.toggleClass("cMenu-drop-after", !isUpper);
+        });
+        dragEl.addEventListener("dragleave", () => {
+            dragEl.removeClass("cMenu-drop-before");
+            dragEl.removeClass("cMenu-drop-after");
+        });
+        dragEl.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const fromIdx = stateRef.srcIdx;
+            if (fromIdx === -1 || fromIdx === idx) {
+                clearMarkers();
+                return;
+            }
+            const rect = dragEl.getBoundingClientRect();
+            const isUpper = (e.clientY - rect.top) < rect.height / 2;
+            let targetIdx = isUpper ? idx : idx + 1;
+            if (fromIdx < targetIdx) targetIdx -= 1;
+            const [moved] = arr.splice(fromIdx, 1);
+            arr.splice(targetIdx, 0, moved);
+            stateRef.srcIdx = -1;
+            clearMarkers();
+            this.render();
+        });
+        dragEl.addEventListener("dragend", () => {
+            stateRef.srcIdx = -1;
+            clearMarkers();
+        });
     }
 
     applyAutoName(candidate) {
@@ -762,96 +1486,108 @@ class UnifiedButtonModal extends obsidian.Modal {
         contentEl.empty();
         contentEl.addClass("cMenuTemplateModal");
         contentEl.createEl("h2", {
-            text: this.existingItem ? "编辑按钮" : "添加按钮",
+            text: (this.prefillDraft && this.prefillDraft.title)
+                ? this.prefillDraft.title
+                : (this.existingItem ? "编辑按钮" : "添加按钮"),
         });
 
         const rootPath = getTemplateRootFolder(this.plugin);
         const scan = scanTemplatesInRoot(this.app, rootPath);
+        const isLockedMerge = !!(this.prefillDraft && this.prefillDraft.lockMergeMode);
 
-        // Row 1: 按钮形态（单按钮 | 按钮合并）
-        const modeSetting = new obsidian.Setting(contentEl)
-            .setName("按钮形态")
-            .setDesc("单按钮点击直接执行；按钮合并带右上角 ◥ 角标，悬停横向展开多个子按钮、点击可钉住常驻");
-        const segWrap = modeSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
-        [
-            { key: "single", label: "单按钮" },
-            { key: "merge", label: "按钮合并" },
-        ].forEach((m) => {
-            const b = segWrap.createEl("button", {
-                text: m.label,
-                cls: "cMenuModeSegBtn" + (this.uiTab === m.key ? " is-active" : ""),
-            });
-            b.addEventListener("click", () => {
-                if (this.uiTab === m.key) return;
-                // Seamless carry-over when switching single <-> merge
-                if (this.uiTab === "single" && m.key === "merge") {
-                    if (this.contentType === "command" && this.commandId) {
-                        if (!this.subCommands.some((s) => s.id === this.commandId)) {
-                            this.subCommands.unshift({
-                                id: this.commandId,
-                                name: this.name.trim() || this.commandOrigName || this.commandId,
-                                icon: this.icon.trim() || "command",
-                            });
-                        }
-                    } else if (this.contentType === "symbol" && this.content.trim()) {
-                        if (!this.mergeSymRows[0].content.trim()) {
-                            this.mergeSymRows[0].content = this.content;
-                            this.mergeSymRows[0].icon = this.icon.trim() || this.content.trim().slice(0, 2);
-                            this.mergeSymRows[0].name = this.name.trim();
-                        }
-                    } else if (this.contentType === "template" && this.templateSelection.startsWith("file:")) {
-                        if (!this.mergeTplRows[0].templateSelection) {
-                            this.mergeTplRows[0].templateSelection = this.templateSelection;
-                            this.mergeTplRows[0].name = this.name.trim();
-                            this.mergeTplRows[0].icon = this.icon.trim();
-                        }
-                    }
-                } else if (this.uiTab === "merge" && m.key === "single") {
-                    if (this.contentType === "command" && !this.commandId && this.subCommands.length > 0) {
-                        const first = this.subCommands[0];
-                        this.commandId = first.id || "";
-                        this.commandOrigName = first.name || first.id || "";
-                        this.applyAutoName(first.name || "");
-                        this.applyAutoIcon(first.icon || "command");
-                    }
-                }
-                this.uiTab = m.key;
-                this.render();
-            });
-        });
-
-        // Row 2: 内容类型（⚡ 命令 | ✨ 符号 | 📄 模板 (.md)）
-        const srcSetting = new obsidian.Setting(contentEl)
-            .setName("内容类型")
-            .setDesc(
-                this.uiTab === "single"
-                    ? "绑定 1 个 Obsidian 命令、直接输入 1 个符号/短文本，或绑定 1 个 .md 模板文档"
-                    : "合并多个 Obsidian 命令、多个符号输入框（≥ 2 个），或绑定含多个 .md 的文件夹 / 组合多个文档"
+        if (isLockedMerge) {
+            const banner = contentEl.createDiv({ cls: "cMenuFolderPreviewBox" });
+            banner.setText(
+                (this.prefillDraft && this.prefillDraft.helperBanner)
+                    ? this.prefillDraft.helperBanner
+                    : `已预填待合并的${getMergeCategoryLabel(this.contentType)}项，可调整名称、图标与顺序；点击「保存」正式合并，点「取消」不改动原列表。`
             );
-        const srcSeg = srcSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
-        [
-            { key: "command", label: "⚡ 命令" },
-            { key: "symbol", label: "✨ 符号" },
-            { key: "template", label: "📄 模板 (.md)" },
-        ].forEach((opt) => {
-            const b = srcSeg.createEl("button", {
-                text: opt.label,
-                cls: "cMenuModeSegBtn" + (this.contentType === opt.key ? " is-active" : ""),
-            });
-            b.addEventListener("click", () => {
-                if (this.contentType === opt.key) return;
-                this.contentType = opt.key;
-                if (this.uiTab === "single" && opt.key === "template" && !this.templateSelection) {
-                    if (scan.files.length > 0) {
-                        this.templateSelection = `file:${scan.files[0].path}`;
-                        this.applyAutoName(scan.files[0].basename);
-                    } else {
-                        this.templateSelection = "__create__";
+        } else {
+            // Row 1: 按钮形态（单按钮 | 按钮合并）
+            const modeSetting = new obsidian.Setting(contentEl)
+                .setName("按钮形态")
+                .setDesc("单按钮点击直接执行；按钮合并带右上角 ◥ 角标，悬停横向展开多个子按钮、点击可钉住常驻");
+            const segWrap = modeSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
+            [
+                { key: "single", label: "单按钮" },
+                { key: "merge", label: "按钮合并" },
+            ].forEach((m) => {
+                const b = segWrap.createEl("button", {
+                    text: m.label,
+                    cls: "cMenuModeSegBtn" + (this.uiTab === m.key ? " is-active" : ""),
+                });
+                b.addEventListener("click", () => {
+                    if (this.uiTab === m.key) return;
+                    // Seamless carry-over when switching single <-> merge
+                    if (this.uiTab === "single" && m.key === "merge") {
+                        if (this.contentType === "command" && this.commandId) {
+                            if (!this.subCommands.some((s) => s.id === this.commandId)) {
+                                this.subCommands.unshift({
+                                    id: this.commandId,
+                                    name: this.name.trim() || this.commandOrigName || this.commandId,
+                                    icon: this.icon.trim() || "command",
+                                });
+                            }
+                        } else if (this.contentType === "symbol" && this.content.trim()) {
+                            if (!this.mergeSymRows[0].content.trim()) {
+                                this.mergeSymRows[0].content = this.content;
+                                this.mergeSymRows[0].icon = this.icon.trim() || this.content.trim().slice(0, 2);
+                                this.mergeSymRows[0].name = this.name.trim();
+                            }
+                        } else if (this.contentType === "template" && this.templateSelection.startsWith("file:")) {
+                            if (!this.mergeTplRows[0].templateSelection) {
+                                this.mergeTplRows[0].templateSelection = this.templateSelection;
+                                this.mergeTplRows[0].name = this.name.trim();
+                                this.mergeTplRows[0].icon = this.icon.trim();
+                            }
+                        }
+                    } else if (this.uiTab === "merge" && m.key === "single") {
+                        if (this.contentType === "command" && !this.commandId && this.subCommands.length > 0) {
+                            const first = this.subCommands[0];
+                            this.commandId = first.id || "";
+                            this.commandOrigName = first.name || first.id || "";
+                            this.applyAutoName(first.name || "");
+                            this.applyAutoIcon(first.icon || "command");
+                        }
                     }
-                }
-                this.render();
+                    this.uiTab = m.key;
+                    this.render();
+                });
             });
-        });
+
+            // Row 2: 内容类型（⚡ 命令 | ✨ 符号 | 📄 模板 (.md)）
+            const srcSetting = new obsidian.Setting(contentEl)
+                .setName("内容类型")
+                .setDesc(
+                    this.uiTab === "single"
+                        ? "绑定 1 个 Obsidian 命令、直接输入 1 个符号/短文本，或绑定 1 个 .md 模板文档"
+                        : "合并多个 Obsidian 命令、多个符号输入框（≥ 2 个），或绑定含多个 .md 的文件夹 / 组合多个文档"
+                );
+            const srcSeg = srcSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
+            [
+                { key: "command", label: "⚡ 命令" },
+                { key: "symbol", label: "✨ 符号" },
+                { key: "template", label: "📄 模板 (.md)" },
+            ].forEach((opt) => {
+                const b = srcSeg.createEl("button", {
+                    text: opt.label,
+                    cls: "cMenuModeSegBtn" + (this.contentType === opt.key ? " is-active" : ""),
+                });
+                b.addEventListener("click", () => {
+                    if (this.contentType === opt.key) return;
+                    this.contentType = opt.key;
+                    if (this.uiTab === "single" && opt.key === "template" && !this.templateSelection) {
+                        if (scan.files.length > 0) {
+                            this.templateSelection = `file:${scan.files[0].path}`;
+                            this.applyAutoName(scan.files[0].basename);
+                        } else {
+                            this.templateSelection = "__create__";
+                        }
+                    }
+                    this.render();
+                });
+            });
+        }
 
         let entryNameInput = null;
         let previewPathEl = null;
@@ -927,7 +1663,7 @@ class UnifiedButtonModal extends obsidian.Modal {
                     c.type !== "template-branch" &&
                     !this.pulledFromMainIds.includes(c.id)
             );
-            if (mainPlainCmds.length > 0) {
+            if (!isLockedMerge && mainPlainCmds.length > 0) {
                 let selectedId = mainPlainCmds[0].id;
                 new obsidian.Setting(contentEl)
                     .setName("从底部主栏移入已有命令")
@@ -972,10 +1708,12 @@ class UnifiedButtonModal extends obsidian.Modal {
                 emptyBox.setText("当前分组还没有命令，请从上方「移入本组」或点击「+ 从命令库添加」（至少 2 个）。");
             } else {
                 const hdr = listEl.createDiv({ cls: "cMenuInlineRowHeader" });
+                hdr.createSpan({ text: "", cls: "cMenuColGrip" });
                 hdr.createSpan({ text: "图标/符号", cls: "cMenuColGlyph" });
                 hdr.createSpan({ text: "显示名称（悬停提示）", cls: "cMenuColContent" });
                 hdr.createSpan({ text: "操作", cls: "cMenuColAct" });
 
+                const cmdDragState = { srcIdx: -1 };
                 this.subCommands.forEach((sub, idx) => {
                     const row = listEl.createDiv({ cls: "cMenuInlineRow" });
 
@@ -1002,24 +1740,6 @@ class UnifiedButtonModal extends obsidian.Modal {
                     nameIn.addEventListener("input", () => (sub.name = nameIn.value));
 
                     const actBox = row.createDiv({ cls: "cMenuColAct" });
-                    if (idx > 0) {
-                        const upBtn = actBox.createEl("button", { text: "↑", attr: { "aria-label": "左移" } });
-                        upBtn.addEventListener("click", () => {
-                            const tmp = this.subCommands[idx - 1];
-                            this.subCommands[idx - 1] = this.subCommands[idx];
-                            this.subCommands[idx] = tmp;
-                            this.render();
-                        });
-                    }
-                    if (idx < this.subCommands.length - 1) {
-                        const downBtn = actBox.createEl("button", { text: "↓", attr: { "aria-label": "右移" } });
-                        downBtn.addEventListener("click", () => {
-                            const tmp = this.subCommands[idx + 1];
-                            this.subCommands[idx + 1] = this.subCommands[idx];
-                            this.subCommands[idx] = tmp;
-                            this.render();
-                        });
-                    }
                     const ejectBtn = actBox.createEl("button", { text: "移出", attr: { "aria-label": "移出到底部主栏" } });
                     ejectBtn.addEventListener("click", () => {
                         const [removed] = this.subCommands.splice(idx, 1);
@@ -1035,9 +1755,11 @@ class UnifiedButtonModal extends obsidian.Modal {
                     });
                     const delBtn = actBox.createEl("button", { text: "删", attr: { "aria-label": "删除" } });
                     delBtn.addEventListener("click", () => {
-                        this.subCommands.splice(idx, 1);
+                        const [removed] = this.subCommands.splice(idx, 1);
+                        if (removed) this._trackRemovedSubIfOriginal("command", removed);
                         this.render();
                     });
+                    this._bindInlineDragReorder(listEl, row, row, ".cMenuInlineRow", this.subCommands, idx, cmdDragState);
                 });
             }
         }
@@ -1231,11 +1953,13 @@ class UnifiedButtonModal extends obsidian.Modal {
 
             const rowsWrap = contentEl.createDiv({ cls: "cMenuInlineRows" });
             const hdr = rowsWrap.createDiv({ cls: "cMenuInlineRowHeader" });
+            hdr.createSpan({ text: "", cls: "cMenuColGrip" });
             hdr.createSpan({ text: "显示", cls: "cMenuColGlyph" });
             hdr.createSpan({ text: "插入内容（必填）", cls: "cMenuColContent" });
             hdr.createSpan({ text: "提示名（可选）", cls: "cMenuColName" });
             hdr.createSpan({ text: "操作", cls: "cMenuColAct" });
 
+            const symDragState = { srcIdx: -1 };
             this.mergeSymRows.forEach((row, idx) => {
                 const rEl = rowsWrap.createDiv({ cls: "cMenuInlineRow" });
                 const glyphIn = rEl.createEl("input", {
@@ -1263,55 +1987,41 @@ class UnifiedButtonModal extends obsidian.Modal {
                 nameIn.addEventListener("input", () => (row.name = nameIn.value));
 
                 const actBox = rEl.createDiv({ cls: "cMenuColAct" });
-                if (idx > 0) {
-                    const up = actBox.createEl("button", { text: "↑", attr: { "aria-label": "上移" } });
-                    up.addEventListener("click", () => {
-                        const t = this.mergeSymRows[idx - 1];
-                        this.mergeSymRows[idx - 1] = this.mergeSymRows[idx];
-                        this.mergeSymRows[idx] = t;
-                        this.render();
-                    });
-                }
-                if (idx < this.mergeSymRows.length - 1) {
-                    const dn = actBox.createEl("button", { text: "↓", attr: { "aria-label": "下移" } });
-                    dn.addEventListener("click", () => {
-                        const t = this.mergeSymRows[idx + 1];
-                        this.mergeSymRows[idx + 1] = this.mergeSymRows[idx];
-                        this.mergeSymRows[idx] = t;
-                        this.render();
-                    });
-                }
                 const del = actBox.createEl("button", { text: "删", attr: { "aria-label": "删除" } });
                 if (this.mergeSymRows.length <= 2) {
                     del.disabled = true;
                 }
                 del.addEventListener("click", () => {
                     if (this.mergeSymRows.length <= 2) return;
-                    this.mergeSymRows.splice(idx, 1);
+                    const [removed] = this.mergeSymRows.splice(idx, 1);
+                    if (removed) this._trackRemovedSubIfOriginal("symbol", removed);
                     this.render();
                 });
+                this._bindInlineDragReorder(rowsWrap, rEl, rEl, ".cMenuInlineRow", this.mergeSymRows, idx, symDragState);
             });
         }
 
         // ==================== 象限 4：按钮合并 × 选模板 (.md)（选文件夹 或 手动多槽位） ====================
         else {
-            const tplSrcSetting = new obsidian.Setting(contentEl)
-                .setName("多模板来源")
-                .setDesc("选一个含多个 .md 的文件夹（自动同步），或手动组合多个 .md 文档（≥ 2 个）");
-            const tplSrcSeg = tplSrcSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
-            [
-                { key: "folder", label: "选文件夹（自动同步）" },
-                { key: "manual", label: "手动选多个文档" },
-            ].forEach((opt) => {
-                const b = tplSrcSeg.createEl("button", {
-                    text: opt.label,
-                    cls: "cMenuModeSegBtn" + (this.mergeTplSource === opt.key ? " is-active" : ""),
+            if (!isLockedMerge) {
+                const tplSrcSetting = new obsidian.Setting(contentEl)
+                    .setName("多模板来源")
+                    .setDesc("选一个含多个 .md 的文件夹（自动同步），或手动组合多个 .md 文档（≥ 2 个）");
+                const tplSrcSeg = tplSrcSetting.controlEl.createDiv({ cls: "cMenuModeSeg" });
+                [
+                    { key: "folder", label: "选文件夹（自动同步）" },
+                    { key: "manual", label: "手动选多个文档" },
+                ].forEach((opt) => {
+                    const b = tplSrcSeg.createEl("button", {
+                        text: opt.label,
+                        cls: "cMenuModeSegBtn" + (this.mergeTplSource === opt.key ? " is-active" : ""),
+                    });
+                    b.addEventListener("click", () => {
+                        this.mergeTplSource = opt.key;
+                        this.render();
+                    });
                 });
-                b.addEventListener("click", () => {
-                    this.mergeTplSource = opt.key;
-                    this.render();
-                });
-            });
+            }
 
             if (this.mergeTplSource === "folder") {
                 const banner = contentEl.createDiv({ cls: "cMenuRootHintBanner" });
@@ -1417,6 +2127,7 @@ class UnifiedButtonModal extends obsidian.Modal {
                     );
 
                 const slotsWrap = contentEl.createDiv({ cls: "cMenuInlineRows" });
+                const tplDragState = { srcIdx: -1 };
                 this.mergeTplRows.forEach((slot, idx) => {
                     if (!slot.templateSelection) {
                         slot.templateSelection = scan.files[idx]
@@ -1445,31 +2156,16 @@ class UnifiedButtonModal extends obsidian.Modal {
                     });
 
                     const actBox = topRow.createDiv({ cls: "cMenuColAct" });
-                    if (idx > 0) {
-                        const up = actBox.createEl("button", { text: "↑", attr: { "aria-label": "上移" } });
-                        up.addEventListener("click", () => {
-                            const t = this.mergeTplRows[idx - 1];
-                            this.mergeTplRows[idx - 1] = this.mergeTplRows[idx];
-                            this.mergeTplRows[idx] = t;
-                            this.render();
-                        });
-                    }
-                    if (idx < this.mergeTplRows.length - 1) {
-                        const dn = actBox.createEl("button", { text: "↓", attr: { "aria-label": "下移" } });
-                        dn.addEventListener("click", () => {
-                            const t = this.mergeTplRows[idx + 1];
-                            this.mergeTplRows[idx + 1] = this.mergeTplRows[idx];
-                            this.mergeTplRows[idx] = t;
-                            this.render();
-                        });
-                    }
                     const del = actBox.createEl("button", { text: "删", attr: { "aria-label": "删除" } });
                     if (this.mergeTplRows.length <= 2) del.disabled = true;
                     del.addEventListener("click", () => {
                         if (this.mergeTplRows.length <= 2) return;
-                        this.mergeTplRows.splice(idx, 1);
+                        const [removed] = this.mergeTplRows.splice(idx, 1);
+                        if (removed) this._trackRemovedSubIfOriginal("template", removed);
                         this.render();
                     });
+
+                    this._bindInlineDragReorder(slotsWrap, card, topRow, ".cMenuInlineSlotCard", this.mergeTplRows, idx, tplDragState);
 
                     if (slot.templateSelection === "__create__") {
                         const subCreate = card.createDiv({ cls: "cMenuInlineSlotCreate" });
@@ -1490,8 +2186,78 @@ class UnifiedButtonModal extends obsidian.Modal {
             }
         }
 
-        // Bottom Save / Cancel buttons
-        new obsidian.Setting(contentEl)
+        // Bottom Save / Dissolve / Cancel buttons
+        const footerSetting = new obsidian.Setting(contentEl);
+        const canDissolve = !!(
+            this.existingItem &&
+            isStaticMergeGroup(this.existingItem) &&
+            this.uiTab === "merge" &&
+            !(this.contentType === "template" && this.mergeTplSource === "folder") &&
+            typeof this.options.onDissolve === "function"
+        );
+        if (canDissolve) {
+            footerSetting.addButton((btn) =>
+                btn.setButtonText("解散为单按钮")
+                    .setTooltip("将当前分组内的所有子按钮拆回主列表为独立单按钮")
+                    .setClass("cMenuDissolveBtn")
+                    .onClick(async () => {
+                        const singles = [];
+                        const finalSubs = [];
+                        if (this.contentType === "command") {
+                            this.subCommands.forEach((s) => {
+                                if (s && s.id) {
+                                    finalSubs.push(s);
+                                    singles.push(subItemToSingleButton(this.existingItem, s));
+                                }
+                            });
+                            if (this.ejectedToMain.length > 0) {
+                                this.ejectedToMain.forEach((ej) => singles.push(ej));
+                            }
+                        } else if (this.contentType === "symbol") {
+                            this.mergeSymRows.forEach((r) => {
+                                if (r && (r.content || "").length > 0) {
+                                    const sub = {
+                                        id: r.id,
+                                        name: r.name,
+                                        icon: r.icon,
+                                        sourceType: "inline",
+                                        content: r.content,
+                                        filePath: "",
+                                    };
+                                    finalSubs.push(sub);
+                                    singles.push(subItemToSingleButton(this.existingItem, sub));
+                                }
+                            });
+                        } else {
+                            this.mergeTplRows.forEach((slot) => {
+                                if (slot && slot.templateSelection && slot.templateSelection.startsWith("file:")) {
+                                    const fp = normalizeVaultPath(slot.templateSelection.slice(5));
+                                    if (fp) {
+                                        const sub = {
+                                            id: slot.id,
+                                            name: slot.name,
+                                            icon: slot.icon,
+                                            sourceType: "file",
+                                            content: "",
+                                            filePath: fp,
+                                        };
+                                        finalSubs.push(sub);
+                                        singles.push(subItemToSingleButton(this.existingItem, sub));
+                                    }
+                                }
+                            });
+                        }
+                        if (singles.length === 0) {
+                            new obsidian.Notice("当前分组没有可解散的有效子项");
+                            return;
+                        }
+                        this._flushRemovedSubsToHistory(finalSubs);
+                        await this.options.onDissolve(singles);
+                        this.close();
+                    })
+            );
+        }
+        footerSetting
             .addButton((btn) =>
                 btn.setButtonText("保存")
                     .setCta()
@@ -1553,6 +2319,7 @@ class UnifiedButtonModal extends obsidian.Modal {
                             item.name = this.name.trim() || "命令分组";
                             item.icon = this.icon.trim() || cleanedCmds[0].icon || "layers";
                             item.subCommands = cleanedCmds;
+                            this._flushRemovedSubsToHistory(cleanedCmds);
                         } else {
                             // template-branch (4 quadrants: single/merge x symbol/template)
                             delete item.subCommands;
@@ -1630,6 +2397,7 @@ class UnifiedButtonModal extends obsidian.Modal {
                                 item.name = this.name.trim() || "常用符号组";
                                 item.icon = this.icon.trim() || cleanedSubs[0].icon || "sparkles";
                                 item.subItems = cleanedSubs;
+                                this._flushRemovedSubsToHistory(cleanedSubs);
                             } else {
                                 // merge + template
                                 if (this.mergeTplSource === "folder") {
@@ -1692,6 +2460,7 @@ class UnifiedButtonModal extends obsidian.Modal {
                                     item.name = this.name.trim() || "常用模板组";
                                     item.icon = this.icon.trim() || "files";
                                     item.subItems = builtSubs;
+                                    this._flushRemovedSubsToHistory(builtSubs);
                                 }
                             }
                         }
@@ -2044,6 +2813,9 @@ NEW_LOAD_SETTINGS = """    loadSettings() {
         return __awaiter(this, void 0, void 0, function* () {
             const loaded = yield this.loadData();
             this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+            if (!Array.isArray(this.settings.deletedHistory)) {
+                this.settings.deletedHistory = [];
+            }
             let migrated = false;
             if (Array.isArray(this.settings.menuCommands)) {
                 this.settings.menuCommands.forEach((cmd) => {
@@ -2121,10 +2893,10 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
 
 def patch_manifest(manifest_path: pathlib.Path) -> str:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    target_version = "1.2.1"
+    target_version = "1.2.2"
     target_author = "SkyWanderD506 (based on cMenu by Chetachi)"
     target_author_url = "https://github.com/SkyWanderD506"
-    target_desc = "cMenu neo：深度汉化与增强改造版，提供三合一 2×3 统一添加入口（单按钮/按钮合并 × 命令/符号/模板 .md）、全局模板文件夹扫描与新建、悬停展开/点击钉住双态子栏、双栏单窗格居中跟随、状态栏实时调高浮窗，内置 5 种多级横向分支与对比（零外部CSS依赖）、波浪线/竖折定制图标与高亮颜色自定义。"
+    target_desc = "cMenu neo：深度汉化与增强改造版，提供三合一 2×3 统一添加入口（单按钮/按钮合并 × 命令/符号/模板 .md）、多选便捷合并与子项抽离/解散分组、历史回收站（含撤销恢复）、列表与组内全拖拽排序、全局模板文件夹扫描与新建、悬停展开/点击钉住双态子栏、双栏单窗格居中跟随、状态栏实时调高浮窗，内置 5 种多级横向分支与对比（零外部CSS依赖）、波浪线/竖折定制图标与高亮颜色自定义。"
     if (
         data.get("id") == "cmenu-neo"
         and data.get("name") == "cMenu neo"

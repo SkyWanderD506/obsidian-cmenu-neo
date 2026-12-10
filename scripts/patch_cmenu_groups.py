@@ -920,6 +920,42 @@ EXTRA_CSS = r"""
   gap: 6px;
 }
 
+.cMenuInlineRow .cMenuColGrip,
+.cMenuInlineRowHeader .cMenuColGrip {
+  width: 18px;
+  flex: 0 0 18px;
+}
+
+.cMenuInlineDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 24px;
+  flex: 0 0 18px;
+  color: var(--text-faint);
+  cursor: grab;
+}
+
+.cMenuInlineDragHandle:hover {
+  color: var(--text-normal);
+}
+
+.cMenuInlineRow.is-dragging,
+.cMenuInlineSlotCard.is-dragging {
+  opacity: 0.45;
+}
+
+.cMenuInlineRow.cMenu-drop-before,
+.cMenuInlineSlotCard.cMenu-drop-before {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+
+.cMenuInlineRow.cMenu-drop-after,
+.cMenuInlineSlotCard.cMenu-drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
+
 .cMenuInlineRow .cMenuColGlyph,
 .cMenuInlineRowHeader .cMenuColGlyph {
   width: 68px;
@@ -1009,6 +1045,348 @@ EXTRA_CSS = r"""
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Multi-select merge toolbar & expandable sub-items */
+.cMenuMultiToggleBtn.is-active {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+}
+
+.cMenuMultiBar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--interactive-accent);
+  background: var(--background-secondary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.cMenuMultiBarInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-normal);
+  font-weight: 500;
+}
+
+.cMenuMultiBarTag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+
+.cMenuMultiBarHint {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.cMenuMultiBarActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cMenuMultiBarActions button {
+  font-size: 12px !important;
+  padding: 4px 10px !important;
+  height: 28px !important;
+}
+
+.cMenuMultiBarActions button.cMenuDangerBtn:not(:disabled) {
+  color: var(--text-error);
+  border-color: var(--text-error);
+}
+
+.cMenuMultiCheckbox {
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 2px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  accent-color: var(--interactive-accent);
+}
+
+.cMenuMultiCheckbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.cMenuExpandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 !important;
+  margin-right: 4px;
+  border-radius: 4px;
+  font-size: 11px !important;
+  color: var(--text-muted);
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.cMenuExpandBtn:hover {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal);
+}
+
+.cMenuCommandItem.is-multi-mode {
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.cMenuCommandItem.is-multi-selected {
+  border-color: var(--interactive-accent) !important;
+  background: var(--background-secondary-alt, var(--background-secondary)) !important;
+}
+
+.cMenuCommandItem.is-merge-disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.cMenuSubPickerList {
+  margin: -4px 0 8px 30px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--interactive-accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--background-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cMenuSubPickerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.cMenuSubPickerRow:hover {
+  background: var(--background-modifier-hover);
+}
+
+.cMenuSubPickerRow.is-selected {
+  background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+
+.cMenuSubPickerRow.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.cMenuSubPickerRow .cMenuRowIconPreview {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  margin-right: 0;
+}
+
+.cMenuSubPickerName {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-normal);
+}
+
+.cMenuSubPickerMeta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: auto;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cMenuDissolveBtn {
+  color: var(--text-warning) !important;
+}
+
+/* Deleted History Modal */
+.cMenuHistoryModal {
+  max-width: 660px;
+}
+
+.cMenuHistoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cMenuHistoryHeader h2 {
+  margin: 0;
+}
+
+.cMenuHistoryClearBtn.is-danger {
+  background: var(--text-error) !important;
+  color: #fff !important;
+}
+
+.cMenuHistoryHint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.cMenuHistoryToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cMenuHistorySearch {
+  width: 100%;
+  font-size: 13px;
+}
+
+.cMenuHistoryFilterSeg {
+  align-self: flex-start;
+}
+
+.cMenuHistoryList {
+  max-height: 52vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.cMenuHistoryEmpty {
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 8px;
+}
+
+.cMenuHistoryRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.cMenuHistoryInfo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cMenuHistoryTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cMenuHistoryBadge {
+  font-size: 11px;
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.cMenuHistoryName {
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.cMenuHistoryFromGroup {
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.cMenuHistoryMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cMenuHistorySummary {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cMenuHistoryTime {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.cMenuHistoryWarn {
+  font-size: 11.5px;
+  color: var(--text-warning);
+}
+
+.cMenuHistoryDupHint {
+  font-size: 11.5px;
+  color: var(--text-accent);
+}
+
+.cMenuHistoryAct {
+  flex: 0 0 auto;
+}
+
+.cMenuHistoryRestoreBtn {
+  font-size: 12px !important;
+  padding: 4px 12px !important;
+  height: 28px !important;
+}
+
+.cMenuUndoNoticeWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cMenuNoticeUndoBtn {
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+  height: 24px !important;
+  border-radius: 4px;
+  cursor: pointer;
 }
 """
 
@@ -1183,6 +1561,19 @@ function refreshCMenuKeepingScroll(settingTab) {
     const prevTop = scrollHost ? scrollHost.scrollTop : 0;
     selfDestruct();
     cMenuPopover(settingTab.app, settingTab.plugin.settings);
+    settingTab.display();
+    if (scrollHost) {
+        requestAnimationFrame(() => {
+            scrollHost.scrollTop = prevTop;
+        });
+    }
+}
+
+function refreshSettingsOnlyKeepingScroll(settingTab) {
+    const scrollHost = settingTab && settingTab.containerEl
+        ? (settingTab.containerEl.closest(".vertical-tab-content") || settingTab.containerEl)
+        : null;
+    const prevTop = scrollHost ? scrollHost.scrollTop : 0;
     settingTab.display();
     if (scrollHost) {
         requestAnimationFrame(() => {
@@ -1436,11 +1827,11 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
             "/* ===== End cMenu Local Branch Template Engine ===== */",
             "/* ===== End cMenu Local Branch Template Engine ===== */\n" + GROUPS_ENGINE_JS,
         ),
-        # 2. Add highlightColor & templateRootFolder to DEFAULT_SETTINGS
+        # 2. Add highlightColor, templateRootFolder & deletedHistory to DEFAULT_SETTINGS
         (
             "default_highlight_color",
             "    cMenuNumRows: 9,\n};",
-            '    cMenuNumRows: 9,\n    highlightColor: "",\n    templateRootFolder: "模板",\n};',
+            '    cMenuNumRows: 9,\n    highlightColor: "",\n    templateRootFolder: "模板",\n    deletedHistory: [],\n};',
         ),
         # 3. Dynamic grid columns so hidden/grouped items shrink neatly
         (
@@ -1719,7 +2110,34 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
 
         new obsidian.Setting(containerEl)
             .setName("按钮管理")
-            .setDesc("自由拖拽排序、开关显示/隐藏，或点击右侧「+ 添加按钮」统一添加命令、符号与模板（均支持单按钮 / 按钮合并）。")
+            .setDesc("自由拖拽排序、开关显示/隐藏，或使用「多选合并」勾选已有同类按钮直接合并、在「回收站」找回已删除按钮。")
+            .addButton((histBtn) => {
+            histBtn
+                .setButtonText("回收站")
+                .setTooltip("查看并恢复已删除的按钮（最多保留 40 条）")
+                .onClick(() => {
+                new DeletedHistoryModal(this.app, this.plugin, () => {
+                    refreshCMenuKeepingScroll(this);
+                }).open();
+            });
+        })
+            .addButton((multiBtn) => {
+            const active = !!this._multiSelectMode;
+            multiBtn
+                .setButtonText(active ? "退出多选" : "多选合并")
+                .setTooltip("勾选列表中的同类按钮（支持展开合并组单独勾选子项）一键合并或批量管理")
+                .setClass("cMenuMultiToggleBtn");
+            if (active) multiBtn.buttonEl.addClass("is-active");
+            multiBtn.onClick(() => {
+                this._multiSelectMode = !this._multiSelectMode;
+                if (!this._multiSelectMode) {
+                    if (this._selectedTopIdxSet) this._selectedTopIdxSet.clear();
+                    if (this._selectedSubMap) this._selectedSubMap.clear();
+                    if (this._expandedGroupIdxSet) this._expandedGroupIdxSet.clear();
+                }
+                refreshSettingsOnlyKeepingScroll(this);
+            });
+        })
             .addButton((addBtn) => {
             addBtn
                 .setButtonText("+ 添加按钮")
@@ -1792,8 +2210,427 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                         })).open();
                     });
                 });
-            }""",
-            """        let dragSrcIdx = -1;
+            }
+            setting.addButton((deleteButton) => {
+                deleteButton
+                    .setIcon("cMenuDelete")
+                    .setTooltip("删除")
+                    .setClass("cMenuSettingsButton")
+                    .setClass("cMenuSettingsButtonDelete")
+                    .onClick(() => __awaiter(this, void 0, void 0, function* () {
+                    this.plugin.settings.menuCommands.remove(newCommand);
+                    yield this.plugin.saveSettings();
+                    this.display();
+                    setTimeout(() => {
+                        dispatchEvent(new Event("cMenu-NewCommand"));
+                    }, 100);
+                    console.log(`%cCommand '${newCommand.name}' was removed from cMenu`, "color: #989cab");
+                }));
+            });
+            setting.nameEl;
+        });""",
+            """        const cmdsList = this.plugin.settings.menuCommands;
+        const totalCmds = cmdsList.length;
+        const isMultiMode = !!this._multiSelectMode;
+        if (!this._selectedTopIdxSet) this._selectedTopIdxSet = new Set();
+        if (!this._selectedSubMap) this._selectedSubMap = new Map();
+        if (!this._expandedGroupIdxSet) this._expandedGroupIdxSet = new Set();
+
+        const clearMultiSelection = () => {
+            this._selectedTopIdxSet.clear();
+            this._selectedSubMap.clear();
+        };
+        const exitMultiMode = () => {
+            this._multiSelectMode = false;
+            clearMultiSelection();
+            this._expandedGroupIdxSet.clear();
+        };
+
+        // Prune stale indices if list changed externally
+        Array.from(this._selectedTopIdxSet).forEach((i) => {
+            if (i < 0 || i >= totalCmds || isStaticMergeGroup(cmdsList[i]) || getItemMergeCategory(cmdsList[i]) === null) {
+                this._selectedTopIdxSet.delete(i);
+            }
+        });
+        Array.from(this._selectedSubMap.keys()).forEach((pIdx) => {
+            if (pIdx < 0 || pIdx >= totalCmds || !isStaticMergeGroup(cmdsList[pIdx])) {
+                this._selectedSubMap.delete(pIdx);
+                return;
+            }
+            const subs = getStaticSubItems(cmdsList[pIdx]);
+            const subSet = this._selectedSubMap.get(pIdx);
+            Array.from(subSet).forEach((sIdx) => {
+                if (sIdx < 0 || sIdx >= subs.length) subSet.delete(sIdx);
+            });
+            if (subSet.size === 0) this._selectedSubMap.delete(pIdx);
+        });
+        Array.from(this._expandedGroupIdxSet).forEach((i) => {
+            if (i < 0 || i >= totalCmds || !isStaticMergeGroup(cmdsList[i])) {
+                this._expandedGroupIdxSet.delete(i);
+            }
+        });
+
+        // Compute current multi-select summary
+        let activeCat = null;
+        let selectedLeafCount = 0;
+        let selectedTopSourceCount = 0;
+        let hasPartialGroup = false;
+        let wholeGroupSelectedCount = 0;
+        let singleBtnSelectedCount = 0;
+
+        this._selectedTopIdxSet.forEach((i) => {
+            const cat = getItemMergeCategory(cmdsList[i]);
+            if (!activeCat && cat) activeCat = cat;
+            selectedLeafCount += 1;
+            selectedTopSourceCount += 1;
+            singleBtnSelectedCount += 1;
+        });
+        this._selectedSubMap.forEach((subSet, pIdx) => {
+            if (!subSet || subSet.size === 0) return;
+            const grp = cmdsList[pIdx];
+            const subs = getStaticSubItems(grp);
+            const cat = getItemMergeCategory(grp);
+            if (!activeCat && cat) activeCat = cat;
+            selectedLeafCount += subSet.size;
+            selectedTopSourceCount += 1;
+            if (subSet.size < subs.length) {
+                hasPartialGroup = true;
+            } else {
+                wholeGroupSelectedCount += 1;
+            }
+        });
+
+        const isOnlyOneWholeGroup = (
+            selectedTopSourceCount === 1 &&
+            wholeGroupSelectedCount === 1 &&
+            singleBtnSelectedCount === 0 &&
+            !hasPartialGroup
+        );
+        const canMergeNow = selectedLeafCount >= 2 && !isOnlyOneWholeGroup;
+        const canBatchToggle = selectedLeafCount > 0 && !hasPartialGroup;
+        const canBatchDelete = selectedLeafCount > 0;
+
+        if (isMultiMode) {
+            const bar = cMenuCommandsContainer.createDiv({ cls: "cMenuMultiBar" });
+            const infoBox = bar.createDiv({ cls: "cMenuMultiBarInfo" });
+            if (selectedLeafCount === 0) {
+                infoBox.createSpan({
+                    cls: "cMenuMultiBarHint",
+                    text: "请勾选同类按钮进行合并（静态合并组可点 ▸ 展开，单独勾选子项抽离建新组）",
+                });
+            } else {
+                infoBox.createSpan({ text: `已选 ${selectedLeafCount} 项` });
+                if (activeCat) {
+                    infoBox.createSpan({ cls: "cMenuMultiBarTag", text: getMergeCategoryLabel(activeCat) });
+                }
+                if (hasPartialGroup) {
+                    infoBox.createSpan({ cls: "cMenuMultiBarHint", text: "· 含组内抽离项" });
+                } else if (isOnlyOneWholeGroup) {
+                    infoBox.createSpan({ cls: "cMenuMultiBarHint", text: "· 请再勾选其他同类项，或展开单独勾选部分子项" });
+                }
+            }
+
+            const actBox = bar.createDiv({ cls: "cMenuMultiBarActions" });
+
+            const mergeBtn = actBox.createEl("button", {
+                text: "合并为一组",
+                cls: "mod-cta",
+                attr: {
+                    title: canMergeNow
+                        ? "打开确认弹窗微调名称、图标与顺序后正式合并"
+                        : "请至少勾选 2 个同类项（或从已有组内抽离至少 2 个子项）",
+                },
+            });
+            mergeBtn.disabled = !canMergeNow;
+            mergeBtn.addEventListener("click", () => {
+                if (!canMergeNow || !activeCat) return;
+                const collected = [];
+                const seenKeys = new Set();
+                let dedupCount = 0;
+                let minInsertIdx = totalCmds;
+                let soleWholeGroup = null;
+                let wholeGroupCount = 0;
+
+                const pushUniqueSub = (subObj) => {
+                    if (!subObj) return;
+                    let key = "";
+                    if (activeCat === "command") {
+                        key = `cmd:${subObj.id || ""}`;
+                    } else if (activeCat === "template") {
+                        key = `tpl:${normalizeVaultPath(subObj.filePath || "")}`;
+                    } else {
+                        key = `sym:${String(subObj.content ?? "")}`;
+                    }
+                    if (seenKeys.has(key)) {
+                        dedupCount += 1;
+                        return;
+                    }
+                    seenKeys.add(key);
+                    collected.push(cloneButtonItem(subObj));
+                };
+
+                cmdsList.forEach((item, idx) => {
+                    if (!isStaticMergeGroup(item)) {
+                        if (this._selectedTopIdxSet.has(idx)) {
+                            if (idx < minInsertIdx) minInsertIdx = idx;
+                            pushUniqueSub(singleButtonToSubItem(item));
+                        }
+                    } else {
+                        const subSet = this._selectedSubMap.get(idx);
+                        if (!subSet || subSet.size === 0) return;
+                        if (idx < minInsertIdx) minInsertIdx = idx;
+                        const subs = getStaticSubItems(item);
+                        if (subSet.size === subs.length) {
+                            wholeGroupCount += 1;
+                            soleWholeGroup = item;
+                        }
+                        subs.forEach((s, sIdx) => {
+                            if (subSet.has(sIdx)) pushUniqueSub(s);
+                        });
+                    }
+                });
+
+                if (collected.length < 2) {
+                    new obsidian.Notice("去重后有效子项不足 2 个，无法合并");
+                    return;
+                }
+
+                const useExistingGroupMeta = wholeGroupCount === 1 && soleWholeGroup && !hasPartialGroup;
+                const defaultName = useExistingGroupMeta ? (soleWholeGroup.name || "") : "";
+                const defaultIcon = useExistingGroupMeta
+                    ? (soleWholeGroup.icon || (collected[0] && collected[0].icon) || "")
+                    : ((collected[0] && collected[0].icon) || "");
+
+                const draft = {
+                    title: hasPartialGroup ? "确认抽离并合并为新组" : "确认合并按钮",
+                    contentType: activeCat,
+                    name: defaultName,
+                    icon: defaultIcon,
+                    lockMergeMode: true,
+                    helperBanner: dedupCount > 0
+                        ? `已汇总 ${collected.length} 个${getMergeCategoryLabel(activeCat)}项（已自动去除 ${dedupCount} 个重复项）。确认后点「保存」正式合并，点「取消」不改动原列表。`
+                        : `已汇总 ${collected.length} 个${getMergeCategoryLabel(activeCat)}项。可调整组名、主图标与顺序；点「保存」正式合并，点「取消」不改动原列表。`,
+                };
+                if (activeCat === "command") {
+                    draft.subCommands = collected;
+                } else if (activeCat === "symbol") {
+                    draft.mergeSymRows = collected;
+                } else {
+                    draft.mergeTplRows = collected;
+                }
+
+                // Snapshot selection state for safe atomic apply upon Save
+                const snapTopSet = new Set(this._selectedTopIdxSet);
+                const snapSubMap = new Map();
+                this._selectedSubMap.forEach((v, k) => snapSubMap.set(k, new Set(v)));
+
+                new UnifiedButtonModal(
+                    this.app,
+                    this.plugin,
+                    null,
+                    (newGroupItem) => __awaiter(this, void 0, void 0, function* () {
+                        const oldList = this.plugin.settings.menuCommands;
+                        const nextList = [];
+                        let inserted = false;
+                        const downgradedNames = [];
+
+                        const handlePartialGroup = (oldGrp, chosenSet) => {
+                            const origSubs = getStaticSubItems(oldGrp);
+                            const remaining = origSubs.filter((_, sIdx) => !chosenSet.has(sIdx));
+                            if (remaining.length >= 2) {
+                                const updatedGrp = cloneButtonItem(oldGrp);
+                                if (updatedGrp.type === "command-group") {
+                                    updatedGrp.subCommands = remaining.map((s) => cloneButtonItem(s));
+                                } else {
+                                    updatedGrp.subItems = remaining.map((s) => cloneButtonItem(s));
+                                }
+                                return updatedGrp;
+                            }
+                            if (remaining.length === 1) {
+                                const downgraded = subItemToSingleButton(oldGrp, remaining[0]);
+                                if (downgraded) {
+                                    downgraded.enabled = oldGrp.enabled !== false;
+                                    downgradedNames.push(oldGrp.name || downgraded.name);
+                                    return downgraded;
+                                }
+                            }
+                            return null;
+                        };
+
+                        oldList.forEach((oldItem, idx) => {
+                            const isStatic = isStaticMergeGroup(oldItem);
+                            const isTopPicked = !isStatic && snapTopSet.has(idx);
+                            const subSet = isStatic ? snapSubMap.get(idx) : null;
+                            const origSubs = isStatic ? getStaticSubItems(oldItem) : [];
+                            const isWholeGroupPicked = !!(isStatic && subSet && subSet.size >= origSubs.length);
+                            const isPartialGroupPicked = !!(isStatic && subSet && subSet.size > 0 && subSet.size < origSubs.length);
+
+                            if (idx === minInsertIdx && !inserted) {
+                                if (isPartialGroupPicked) {
+                                    const kept = handlePartialGroup(oldItem, subSet);
+                                    if (kept) nextList.push(kept);
+                                    nextList.push(newGroupItem);
+                                    inserted = true;
+                                    return;
+                                }
+                                nextList.push(newGroupItem);
+                                inserted = true;
+                                return;
+                            }
+
+                            if (isTopPicked || isWholeGroupPicked) {
+                                return;
+                            }
+                            if (isPartialGroupPicked) {
+                                const kept = handlePartialGroup(oldItem, subSet);
+                                if (kept) nextList.push(kept);
+                                return;
+                            }
+                            nextList.push(oldItem);
+                        });
+
+                        if (!inserted) {
+                            nextList.push(newGroupItem);
+                        }
+
+                        this.plugin.settings.menuCommands = nextList;
+                        exitMultiMode();
+                        yield this.plugin.saveSettings();
+                        refreshCMenuKeepingScroll(this);
+                        let msg = `已合并为「${newGroupItem.name || "合并组"}」`;
+                        if (downgradedNames.length > 0) {
+                            msg += `（原分组「${downgradedNames.join("、")}」仅余 1 项已自动还原为单按钮）`;
+                        }
+                        new obsidian.Notice(msg);
+                    }),
+                    { prefillDraft: draft }
+                ).open();
+            });
+
+            const selectedTopIdxsForVis = [];
+            this._selectedTopIdxSet.forEach((i) => selectedTopIdxsForVis.push(i));
+            this._selectedSubMap.forEach((subSet, pIdx) => {
+                if (subSet && subSet.size > 0) selectedTopIdxsForVis.push(pIdx);
+            });
+            const anySelectedHidden = selectedTopIdxsForVis.some((i) => cmdsList[i] && cmdsList[i].enabled === false);
+            const toggleVisLabel = !canBatchToggle
+                ? "批量显隐"
+                : (anySelectedHidden ? "批量显示" : "批量隐藏");
+
+            const toggleVisBtn = actBox.createEl("button", {
+                text: toggleVisLabel,
+                attr: {
+                    title: hasPartialGroup
+                        ? "已勾选零散子项，仅整行勾选时支持批量显隐"
+                        : (anySelectedHidden
+                            ? "将已选按钮全部设为在底部工具栏显示"
+                            : "将已选按钮全部设为在底部工具栏隐藏"),
+                },
+            });
+            toggleVisBtn.disabled = !canBatchToggle;
+            toggleVisBtn.addEventListener("click", () => __awaiter(this, void 0, void 0, function* () {
+                if (!canBatchToggle) return;
+                const nextEnabled = anySelectedHidden ? true : false;
+                selectedTopIdxsForVis.forEach((i) => {
+                    if (cmdsList[i]) cmdsList[i].enabled = nextEnabled;
+                });
+                yield this.plugin.saveSettings();
+                refreshCMenuKeepingScroll(this);
+                new obsidian.Notice(nextEnabled ? `已批量显示 ${selectedTopIdxsForVis.length} 个按钮` : `已批量隐藏 ${selectedTopIdxsForVis.length} 个按钮`);
+            }));
+
+            const batchDelBtn = actBox.createEl("button", {
+                text: "批量删除",
+                cls: "cMenuDangerBtn",
+                attr: { title: "删除已勾选的按钮或子项（自动移入回收站并支持撤销）" },
+            });
+            batchDelBtn.disabled = !canBatchDelete;
+            batchDelBtn.addEventListener("click", () => __awaiter(this, void 0, void 0, function* () {
+                if (!canBatchDelete) return;
+                const prevCommandsSnap = cloneButtonItem(this.plugin.settings.menuCommands);
+                const prevHistorySnap = cloneButtonItem(this.plugin.settings.deletedHistory || []);
+                const nextList = [];
+                let deletedCount = 0;
+
+                cmdsList.forEach((oldItem, idx) => {
+                    const isStatic = isStaticMergeGroup(oldItem);
+                    if (!isStatic) {
+                        if (this._selectedTopIdxSet.has(idx)) {
+                            recordDeletedToHistory(this.plugin, oldItem, idx);
+                            deletedCount += 1;
+                            return;
+                        }
+                        nextList.push(oldItem);
+                        return;
+                    }
+                    const subSet = this._selectedSubMap.get(idx);
+                    if (!subSet || subSet.size === 0) {
+                        nextList.push(oldItem);
+                        return;
+                    }
+                    const origSubs = getStaticSubItems(oldItem);
+                    if (subSet.size >= origSubs.length) {
+                        recordDeletedToHistory(this.plugin, oldItem, idx);
+                        deletedCount += 1;
+                        return;
+                    }
+                    const remaining = [];
+                    origSubs.forEach((sub, sIdx) => {
+                        if (subSet.has(sIdx)) {
+                            const singleBtn = subItemToSingleButton(oldItem, sub);
+                            if (singleBtn) {
+                                recordDeletedToHistory(this.plugin, singleBtn, idx, { fromGroupName: oldItem.name || "合并组" });
+                            }
+                            deletedCount += 1;
+                        } else {
+                            remaining.push(sub);
+                        }
+                    });
+                    if (remaining.length >= 2) {
+                        const updatedGrp = cloneButtonItem(oldItem);
+                        if (updatedGrp.type === "command-group") {
+                            updatedGrp.subCommands = remaining.map((s) => cloneButtonItem(s));
+                        } else {
+                            updatedGrp.subItems = remaining.map((s) => cloneButtonItem(s));
+                        }
+                        nextList.push(updatedGrp);
+                    } else if (remaining.length === 1) {
+                        const downgraded = subItemToSingleButton(oldItem, remaining[0]);
+                        if (downgraded) {
+                            downgraded.enabled = oldItem.enabled !== false;
+                            nextList.push(downgraded);
+                        }
+                    }
+                });
+
+                this.plugin.settings.menuCommands = nextList;
+                exitMultiMode();
+                yield this.plugin.saveSettings();
+                refreshCMenuKeepingScroll(this);
+                showUndoDeleteNotice(`已删除 ${deletedCount} 项并移入回收站`, () => __awaiter(this, void 0, void 0, function* () {
+                    this.plugin.settings.menuCommands = prevCommandsSnap;
+                    this.plugin.settings.deletedHistory = prevHistorySnap;
+                    yield this.plugin.saveSettings();
+                    refreshCMenuKeepingScroll(this);
+                    new obsidian.Notice("已撤销批量删除");
+                }));
+            }));
+
+            const clearSelBtn = actBox.createEl("button", { text: "清空勾选" });
+            clearSelBtn.disabled = selectedLeafCount === 0;
+            clearSelBtn.addEventListener("click", () => {
+                clearMultiSelection();
+                refreshSettingsOnlyKeepingScroll(this);
+            });
+
+            const exitBtn = actBox.createEl("button", { text: "退出" });
+            exitBtn.addEventListener("click", () => {
+                exitMultiMode();
+                refreshSettingsOnlyKeepingScroll(this);
+            });
+        }
+
+        let dragSrcIdx = -1;
         const clearDragMarkers = () => {
             cMenuCommandsContainer.querySelectorAll(".cMenuCommandItem").forEach((el) => {
                 el.removeClass("is-dragging");
@@ -1801,20 +2638,16 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                 el.removeClass("cMenu-drop-after");
             });
         };
-        const totalCmds = this.plugin.settings.menuCommands.length;
-        this.plugin.settings.menuCommands.forEach((newCommand, idx) => {
+
+        cmdsList.forEach((newCommand, idx) => {
             const isBranch = newCommand.type === "template-branch";
             const isGroup = newCommand.type === "command-group";
             const bMode = isBranch ? getBranchMode(newCommand) : null;
-            const subsForLabel = (isBranch && bMode === "group" && Array.isArray(newCommand.subItems)) ? newCommand.subItems : [];
-            const allGroupFiles = subsForLabel.length > 0 && subsForLabel.every((s) => s.sourceType === "file");
-            const prefixLabel = isBranch
-                ? (bMode === "single"
-                    ? (newCommand.sourceType === "file" ? "[单按钮·模板] " : "[单按钮·符号] ")
-                    : bMode === "group"
-                        ? (allGroupFiles ? "[按钮合并·模板] " : "[按钮合并·符号] ")
-                        : "[按钮合并·模板目录] ")
-                : isGroup ? "[按钮合并·命令] " : "[单按钮·命令] ";
+            const isStaticGrp = isStaticMergeGroup(newCommand);
+            const staticSubs = isStaticGrp ? getStaticSubItems(newCommand) : [];
+            const itemCat = getItemMergeCategory(newCommand);
+            const prefixLabel = `${getItemTypeBadge(newCommand)} `;
+
             const setting = new obsidian.Setting(cMenuCommandsContainer)
                 .setClass("cMenuCommandItem")
                 .setName(`${idx + 1}. ${prefixLabel}${newCommand.name}`);
@@ -1840,16 +2673,185 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                 setting.setDesc(`命令 ID: ${newCommand.id || "未指定"}`);
             }
 
-            // Prepend explicit drag handle + icon preview
             const rowEl = setting.settingEl;
+            const previewEl = document.createElement("span");
+            previewEl.className = "cMenuRowIconPreview";
+            applyButtonDisplay(previewEl, newCommand.icon, isBranch ? (bMode === "single" ? "sparkles" : "git-branch") : isGroup ? "layers" : "command");
+
+            if (isMultiMode) {
+                rowEl.addClass("is-multi-mode");
+                const isFolderLocked = itemCat === null;
+                const isCatConflict = !isFolderLocked && activeCat !== null && itemCat !== activeCat;
+                const isRowDisabled = isFolderLocked || isCatConflict;
+                const disabledReason = isFolderLocked
+                    ? "动态模板文件夹不支持参与静态合并"
+                    : (isCatConflict ? `当前已勾选「${getMergeCategoryLabel(activeCat)}」，暂不支持与「${getMergeCategoryLabel(itemCat)}」跨类型合并` : "");
+
+                let isChecked = false;
+                let isIndeterminate = false;
+                if (isStaticGrp) {
+                    const subSet = this._selectedSubMap.get(idx);
+                    const pickedCnt = subSet ? subSet.size : 0;
+                    if (pickedCnt > 0 && pickedCnt < staticSubs.length) {
+                        isIndeterminate = true;
+                    } else if (pickedCnt > 0 && pickedCnt >= staticSubs.length) {
+                        isChecked = true;
+                    }
+                } else {
+                    isChecked = this._selectedTopIdxSet.has(idx);
+                }
+
+                if (isChecked || isIndeterminate) rowEl.addClass("is-multi-selected");
+                if (isRowDisabled) {
+                    rowEl.addClass("is-merge-disabled");
+                    rowEl.setAttribute("title", disabledReason);
+                }
+
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.className = "cMenuMultiCheckbox";
+                cb.checked = isChecked;
+                cb.indeterminate = isIndeterminate;
+                cb.disabled = isRowDisabled;
+                if (disabledReason) cb.title = disabledReason;
+
+                const toggleParentSelect = () => {
+                    if (isRowDisabled) return;
+                    if (isStaticGrp) {
+                        const subSet = this._selectedSubMap.get(idx);
+                        const allSelected = subSet && subSet.size >= staticSubs.length;
+                        if (allSelected) {
+                            this._selectedSubMap.delete(idx);
+                        } else {
+                            const fullSet = new Set();
+                            for (let sIdx = 0; sIdx < staticSubs.length; sIdx++) fullSet.add(sIdx);
+                            if (fullSet.size > 0) this._selectedSubMap.set(idx, fullSet);
+                        }
+                    } else {
+                        if (this._selectedTopIdxSet.has(idx)) {
+                            this._selectedTopIdxSet.delete(idx);
+                        } else {
+                            this._selectedTopIdxSet.add(idx);
+                        }
+                    }
+                    refreshSettingsOnlyKeepingScroll(this);
+                };
+
+                cb.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    toggleParentSelect();
+                });
+
+                rowEl.addEventListener("click", (e) => {
+                    const t = e.target;
+                    if (t && typeof t.closest === "function" && t.closest("button, input, .checkbox-container")) return;
+                    toggleParentSelect();
+                });
+
+                // Keep visibility toggle in multi-select mode so batch show/hide gives instant visual feedback
+                setting.addToggle((toggle) => {
+                    toggle
+                        .setTooltip("在底部工具栏中显示 / 隐藏")
+                        .setValue(newCommand.enabled !== false)
+                        .onChange((val) => __awaiter(this, void 0, void 0, function* () {
+                        newCommand.enabled = val;
+                        yield this.plugin.saveSettings();
+                        refreshCMenuKeepingScroll(this);
+                    }));
+                });
+
+                rowEl.insertBefore(previewEl, rowEl.firstChild);
+                if (isStaticGrp && staticSubs.length > 0) {
+                    const expanded = this._expandedGroupIdxSet.has(idx);
+                    const expBtn = document.createElement("button");
+                    expBtn.type = "button";
+                    expBtn.className = "cMenuExpandBtn";
+                    expBtn.textContent = expanded ? "▾" : "▸";
+                    expBtn.setAttribute("aria-label", expanded ? "收起子项" : "展开单独勾选子项");
+                    expBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        if (this._expandedGroupIdxSet.has(idx)) {
+                            this._expandedGroupIdxSet.delete(idx);
+                        } else {
+                            this._expandedGroupIdxSet.add(idx);
+                        }
+                        refreshSettingsOnlyKeepingScroll(this);
+                    });
+                    rowEl.insertBefore(expBtn, rowEl.firstChild);
+                }
+                rowEl.insertBefore(cb, rowEl.firstChild);
+
+                if (isStaticGrp && staticSubs.length > 0 && this._expandedGroupIdxSet.has(idx)) {
+                    const subListEl = cMenuCommandsContainer.createDiv({ cls: "cMenuSubPickerList" });
+                    const subSet = this._selectedSubMap.get(idx) || new Set();
+                    staticSubs.forEach((sub, sIdx) => {
+                        const subChecked = subSet.has(sIdx);
+                        const subRow = subListEl.createDiv({
+                            cls: "cMenuSubPickerRow" + (subChecked ? " is-selected" : "") + (isRowDisabled ? " is-disabled" : ""),
+                        });
+                        if (disabledReason) subRow.setAttribute("title", disabledReason);
+
+                        const subCb = subRow.createEl("input", {
+                            type: "checkbox",
+                            cls: "cMenuMultiCheckbox",
+                        });
+                        subCb.checked = subChecked;
+                        subCb.disabled = isRowDisabled;
+
+                        const toggleSubSelect = () => {
+                            if (isRowDisabled) return;
+                            let curSet = this._selectedSubMap.get(idx);
+                            if (!curSet) {
+                                curSet = new Set();
+                                this._selectedSubMap.set(idx, curSet);
+                            }
+                            if (curSet.has(sIdx)) {
+                                curSet.delete(sIdx);
+                                if (curSet.size === 0) this._selectedSubMap.delete(idx);
+                            } else {
+                                curSet.add(sIdx);
+                            }
+                            refreshSettingsOnlyKeepingScroll(this);
+                        };
+
+                        subCb.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            toggleSubSelect();
+                        });
+                        subRow.addEventListener("click", (e) => {
+                            const t = e.target;
+                            if (t && typeof t.closest === "function" && t.closest("input")) return;
+                            toggleSubSelect();
+                        });
+
+                        const subIconEl = subRow.createSpan({ cls: "cMenuRowIconPreview" });
+                        applyButtonDisplay(
+                            subIconEl,
+                            sub.icon,
+                            isGroup ? "command" : (sub.sourceType === "file" ? "file-text" : "sparkles")
+                        );
+                        subRow.createSpan({
+                            cls: "cMenuSubPickerName",
+                            text: sub.name || sub.id || sub.icon || `子项 ${sIdx + 1}`,
+                        });
+                        const metaStr = isGroup
+                            ? (sub.id || "")
+                            : (sub.sourceType === "file"
+                                ? (sub.filePath || "")
+                                : String(sub.content || "").replace(/\\n/g, "↵").slice(0, 24));
+                        if (metaStr) {
+                            subRow.createSpan({ cls: "cMenuSubPickerMeta", text: metaStr });
+                        }
+                    });
+                }
+                return;
+            }
+
+            // Normal mode: prepend explicit drag handle + icon preview
             const handleEl = document.createElement("span");
             handleEl.className = "cMenuDragHandle";
             handleEl.setAttribute("aria-label", "拖动调整工具栏顺序");
             obsidian.setIcon(handleEl, "grip-vertical");
-
-            const previewEl = document.createElement("span");
-            previewEl.className = "cMenuRowIconPreview";
-            applyButtonDisplay(previewEl, newCommand.icon, isBranch ? (bMode === "single" ? "sparkles" : "git-branch") : isGroup ? "layers" : "command");
 
             rowEl.insertBefore(previewEl, rowEl.firstChild);
             rowEl.insertBefore(handleEl, rowEl.firstChild);
@@ -1911,40 +2913,6 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                 clearDragMarkers();
             });
 
-            // Quick Up / Down order buttons
-            setting.addButton((upBtn) => {
-                upBtn
-                    .setButtonText("↑")
-                    .setTooltip("前移一位（向左）")
-                    .setClass("cMenuOrderBtn")
-                    .setDisabled(idx === 0)
-                    .onClick(() => __awaiter(this, void 0, void 0, function* () {
-                    if (idx <= 0) return;
-                    const list = this.plugin.settings.menuCommands;
-                    const tmp = list[idx - 1];
-                    list[idx - 1] = list[idx];
-                    list[idx] = tmp;
-                    yield this.plugin.saveSettings();
-                    refreshCMenuKeepingScroll(this);
-                }));
-            });
-            setting.addButton((downBtn) => {
-                downBtn
-                    .setButtonText("↓")
-                    .setTooltip("后移一位（向右）")
-                    .setClass("cMenuOrderBtn")
-                    .setDisabled(idx === totalCmds - 1)
-                    .onClick(() => __awaiter(this, void 0, void 0, function* () {
-                    if (idx >= totalCmds - 1) return;
-                    const list = this.plugin.settings.menuCommands;
-                    const tmp = list[idx + 1];
-                    list[idx + 1] = list[idx];
-                    list[idx] = tmp;
-                    yield this.plugin.saveSettings();
-                    refreshCMenuKeepingScroll(this);
-                }));
-            });
-
             setting.addToggle((toggle) => {
                 toggle
                     .setTooltip("在底部工具栏中显示 / 隐藏")
@@ -1970,12 +2938,64 @@ def patch_main_js(main_js_path: pathlib.Path) -> str:
                     .setIcon("pencil")
                     .setTooltip("编辑按钮")
                     .onClick(() => {
-                    new UnifiedButtonModal(this.app, this.plugin, newCommand, () => __awaiter(this, void 0, void 0, function* () {
+                    new UnifiedButtonModal(
+                        this.app,
+                        this.plugin,
+                        newCommand,
+                        () => __awaiter(this, void 0, void 0, function* () {
+                            yield this.plugin.saveSettings();
+                            refreshCMenuKeepingScroll(this);
+                        }),
+                        {
+                            onDissolve: (singles) => __awaiter(this, void 0, void 0, function* () {
+                                const list = this.plugin.settings.menuCommands;
+                                const pos = list.indexOf(newCommand);
+                                const grpName = newCommand.name || "合并组";
+                                if (pos >= 0) {
+                                    list.splice(pos, 1, ...singles);
+                                } else {
+                                    list.push(...singles);
+                                }
+                                yield this.plugin.saveSettings();
+                                refreshCMenuKeepingScroll(this);
+                                new obsidian.Notice(`已将「${grpName}」解散为 ${singles.length} 个单按钮`);
+                            }),
+                        }
+                    ).open();
+                });
+            });
+            setting.addButton((deleteButton) => {
+                deleteButton
+                    .setIcon("cMenuDelete")
+                    .setTooltip("删除（移入回收站）")
+                    .setClass("cMenuSettingsButton")
+                    .setClass("cMenuSettingsButtonDelete")
+                    .onClick(() => __awaiter(this, void 0, void 0, function* () {
+                    const list = this.plugin.settings.menuCommands;
+                    const delIdx = list.indexOf(newCommand);
+                    const removedSnap = cloneButtonItem(newCommand);
+                    const prevHistorySnap = cloneButtonItem(this.plugin.settings.deletedHistory || []);
+                    if (delIdx >= 0) {
+                        list.splice(delIdx, 1);
+                    } else {
+                        list.remove(newCommand);
+                    }
+                    recordDeletedToHistory(this.plugin, removedSnap, delIdx >= 0 ? delIdx : idx);
+                    yield this.plugin.saveSettings();
+                    refreshCMenuKeepingScroll(this);
+                    showUndoDeleteNotice(`已移入回收站：${removedSnap.name || removedSnap.id}`, () => __awaiter(this, void 0, void 0, function* () {
+                        const curList = this.plugin.settings.menuCommands;
+                        const insertAt = delIdx >= 0 && delIdx <= curList.length ? delIdx : curList.length;
+                        curList.splice(insertAt, 0, cloneButtonItem(removedSnap));
+                        this.plugin.settings.deletedHistory = prevHistorySnap;
                         yield this.plugin.saveSettings();
                         refreshCMenuKeepingScroll(this);
-                    })).open();
-                });
-            });""",
+                        new obsidian.Notice(`已撤销删除「${removedSnap.name || removedSnap.id}」`);
+                    }));
+                }));
+            });
+            setting.nameEl;
+        });""",
         ),
         # 7. Register custom icons, branch commands, horizontal multi-level processor & highlight color in onload()
         (
